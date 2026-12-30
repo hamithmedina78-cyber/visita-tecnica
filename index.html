@@ -404,6 +404,7 @@ body.paged .sheet-back{padding-left:0!important}
 .addph svg{width:46px;height:46px}
 .pgrid.none{grid-template-columns:1fr}.pgrid.none .addph{aspect-ratio:auto;min-height:220px;font-size:21px}.pgrid.none .addph svg{width:66px;height:66px}
 .addph small{font-weight:400;font-size:14.5px;color:var(--muted);text-align:center;max-width:46ch}
+.fbox>h3{margin:0;font-size:19px}
 .prow{display:flex;gap:10px;flex-wrap:wrap}
 /* cámara y visor de fotos */
 .full{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column;touch-action:manipulation}
@@ -414,10 +415,15 @@ body.paged .sheet-back{padding-left:0!important}
 .cats button{flex:none;height:48px;padding:0 16px;border-radius:999px;border:0;background:rgba(40,40,40,.82);color:#fff;font-weight:600;font-size:15px}.cats button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .fin{position:absolute;z-index:3;right:calc(20px + var(--sr));bottom:calc(29px + var(--sb));height:64px;padding:0 26px 0 20px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:700 19px var(--f-body);display:inline-flex;align-items:center;gap:10px;box-shadow:0 6px 22px rgba(0,0,0,.45);transition:transform .1s ease}
 .fin:active{transform:scale(.95)}.fin svg{width:26px;height:26px;stroke-width:3}.fin b{min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:var(--accent-ink);color:var(--accent);font:700 16px/30px var(--f-mono);text-align:center}
-@media (max-width:699px){.fin{height:54px;padding:0 18px 0 14px;font-size:16px;right:12px;bottom:calc(34px + var(--sb))}.strip img:nth-child(n+2){display:none}}
+@media (max-width:699px){.fin{height:54px;padding:0 16px;gap:8px;font-size:16px;right:12px;bottom:calc(34px + var(--sb))}.strip img:nth-child(n+2){display:none}}
 .full video{flex:1;min-height:0;width:100%;object-fit:contain}
 .cbar{position:absolute;left:0;right:0;bottom:0;padding:16px 20px calc(18px + var(--sb));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 .shut{width:86px;height:86px;border-radius:50%;border:5px solid #fff;background:none;padding:6px}.shut::after{content:"";display:block;width:100%;height:100%;border-radius:50%;background:#fff}.shut:active::after{background:var(--accent);transform:scale(.9)}
+.swp{white-space:nowrap}
+/* obturador al costado, a la altura del pulgar; en celular vertical se queda abajo al centro */
+@media (min-width:700px),(orientation:landscape){.shut{position:fixed;top:50%;right:calc(24px + var(--sr));width:96px;height:96px;margin-top:-48px;z-index:3;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+  .izq .shut{right:auto;left:calc(24px + var(--sl))}.izq .fin{right:auto;left:calc(20px + var(--sl))}.cbar{display:flex;pointer-events:none;min-height:98px}.cbar .shut{pointer-events:auto}.izq .cbar{justify-content:flex-end}}
+@media (max-width:699px) and (orientation:portrait){.swp,.fin svg{display:none!important}}
 .strip{display:flex;gap:8px;overflow:hidden;align-items:center;min-width:0}.strip img{height:62px;width:82px;object-fit:cover;border-radius:10px;border:2px solid #fff;flex:none}
 .cbar .end{justify-self:end}.cmsg{position:absolute;left:0;right:0;bottom:calc(128px + var(--sb));text-align:center;font-size:15px;text-shadow:0 1px 4px #000;padding:0 24px;pointer-events:none}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.flash.on{animation:fl .25s ease}@keyframes fl{0%{opacity:.8}100%{opacity:0}}
@@ -504,7 +510,7 @@ const $=s=>document.querySelector(s);
 // Generador de PDF: primero la copia que viene con la app (sirve sin internet); si el HTML anda suelto, la de internet.
 let pdfP=null;const pdfLib=()=>window.jspdf?Promise.resolve():pdfP??=['./jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'].reduce((p,u)=>p.catch(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=()=>window.jspdf?ok():no();e.onerror=no;document.head.appendChild(e)})),Promise.reject()).catch(()=>{pdfP=null});
 const cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage');
-const LS='visitas-tecnicas-v1',VER='29/12/2026 14:10';
+const LS='visitas-tecnicas-v1',VER='30/12/2026 16:54';
 const UI={t:70,b:110,l:10,r:10};let sheetEl=null;
 let DPR=1,CW=0,CH=0,store={visits:[],cur:null},S=null,view={s:30,ox:0,oy:0};
 let tool='select',sel=null,selSeg=null,drag=null,pinch=null,lastMeasure=null,loupe=null,undoStack=[],redoStack=[],bgImg=null;
@@ -548,8 +554,14 @@ const SYM={
   tinaco:{n:'Tinaco',g:'obs',a:1.6,w:1.1,h:1.1,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.arc(0,0,w/2,0,7);c.fill();c.stroke();c.beginPath();c.arc(0,0,w*.22,0,7);c.stroke()}},
   antena:{n:'Antena parabólica',g:'obs',a:1.0,w:0.9,h:0.9,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.ellipse(0,-h*.08,w*.46,h*.3,0,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(0,-h*.08);c.lineTo(w*.22,-h*.42);c.moveTo(-w*.12,h*.2);c.lineTo(0,h*.48);c.lineTo(w*.12,h*.2);c.stroke()}},
   mastil:{n:'Antena / mástil',g:'obs',a:3.0,w:0.7,h:0.7,d:(c,w,h,C)=>{O(c,C);c.beginPath();[-.3,0,.3].forEach(k=>{const s=.45-Math.abs(k)*.4;c.moveTo(-w*s,h*k);c.lineTo(w*s,h*k)});c.moveTo(0,-h*.45);c.lineTo(0,h*.45);c.stroke();c.beginPath();c.arc(0,h*.45,w*.06,0,7);c.fillStyle=C.obst;c.fill()}},
-  condensadora:{n:'Minisplit',g:'obs',a:0.7,w:0.9,h:0.4,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();c.beginPath();c.arc(w*.14,0,h*.36,0,7);c.stroke();c.beginPath();c.moveTo(w*.14-h*.36,0);c.lineTo(w*.14+h*.36,0);c.moveTo(w*.14,-h*.36);c.lineTo(w*.14,h*.36);c.lineWidth=C.lw*.6;c.stroke()}},
-  paquete:{n:'Clima de paquete',g:'obs',a:1.2,w:1.8,h:1.2,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();[-.22,.22].forEach(k=>{c.beginPath();c.arc(w*k,0,h*.3,0,7);c.stroke()})}},
+  condensadora:{n:'Minisplit',g:'ac',a:0.7,w:0.9,h:0.4,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();c.beginPath();c.arc(w*.14,0,h*.36,0,7);c.stroke();c.beginPath();c.moveTo(w*.14-h*.36,0);c.lineTo(w*.14+h*.36,0);c.moveTo(w*.14,-h*.36);c.lineTo(w*.14,h*.36);c.lineWidth=C.lw*.6;c.stroke()}},
+  paquete:{n:'Clima de paquete',g:'ac',a:1.2,w:1.8,h:1.2,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();[-.22,.22].forEach(k=>{c.beginPath();c.arc(w*k,0,h*.3,0,7);c.stroke()})}},
+  condcentral:{n:'Clima central',g:'ac',a:0.9,w:0.9,h:0.9,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();c.beginPath();c.arc(0,0,w*.38,0,7);c.stroke();c.beginPath();for(let i=0;i<3;i++){const a=i*Math.PI/3;c.moveTo(-Math.cos(a)*w*.38,-Math.sin(a)*w*.38);c.lineTo(Math.cos(a)*w*.38,Math.sin(a)*w*.38)}c.lineWidth=C.lw*.6;c.stroke()}},
+  cooler:{n:'Aire lavado (cooler)',g:'ac',a:1.1,w:1.1,h:1.1,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();c.beginPath();for(let i=1;i<6;i++){const y=-h/2+h*i/6;c.moveTo(-w*.38,y);c.lineTo(w*.38,y)}c.lineWidth=C.lw*.7;c.stroke()}},
+  ducto:{n:'Ducto de clima',g:'ac',a:0.5,w:0.5,h:2.5,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();c.beginPath();for(let y=-h/2+w;y<h/2-.01;y+=w){c.moveTo(-w/2,y);c.lineTo(w/2,y)}c.lineWidth=C.lw*.6;c.stroke()}},
+  cuarto:{n:'Cuarto',g:'cua',a:2.5,w:2,h:2,d:(c,w,h,C,o)=>{O(c,C);c.lineWidth=C.lw*1.5;c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();const m=Math.min(.15,w*.1,h*.1);c.lineWidth=C.lw*.6;c.strokeRect(-w/2+m,-h/2+m,w-2*m,h-2*m);if(!o)return;
+    const T=symN(o).replace(/^Cuarto de /,'').split(' '),L=[];T.forEach(x=>{const l=L.length-1;if(l>=0&&(L[l]+' '+x).length<=12)L[l]+=' '+x;else L.push(x)});L.push('h '+f2(altOf(o))+' m');
+    const turn=h>w*1.3,W=turn?h:w,H=turn?w:h,z=Math.min(.42,(H-2*m)/(L.length*1.3),(W-2*m)/(Math.max(...L.map(x=>x.length))*.64));c.save();if(turn)c.rotate(-Math.PI/2);c.translate(0,-(L.length-1)*z*.6);L.forEach(x=>{txt(c,x,z,C);c.translate(0,z*1.2)});c.restore()}},
   extractor:{n:'Extractor / chimenea',g:'obs',a:0.6,w:0.6,h:0.6,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.arc(0,0,w/2,0,7);c.fill();c.stroke();const r=w*.35;c.beginPath();c.moveTo(-r,-r);c.lineTo(r,r);c.moveTo(r,-r);c.lineTo(-r,r);c.stroke()}},
   tragaluz:{n:'Domo / tragaluz',g:'obs',a:0.4,w:1.2,h:1.2,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();c.beginPath();c.moveTo(-w/2,-h/2);c.lineTo(w/2,h/2);c.moveTo(w/2,-h/2);c.lineTo(-w/2,h/2);c.lineWidth=C.lw*.6;c.stroke()}},
   calentador:{n:'Calentador solar',g:'obs',a:1.7,w:2.0,h:1.6,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();c.beginPath();c.rect(-w/2,-h/2,w,h*.22);c.stroke();c.beginPath();for(let i=1;i<10;i++){const x=-w/2+w*i/10;c.moveTo(x,-h/2+h*.22);c.lineTo(x,h/2)}c.lineWidth=C.lw*.5;c.stroke()}},
@@ -559,16 +571,24 @@ const SYM={
   bajante:{n:'Bajante pluvial',g:'obs',a:0.1,w:0.3,h:0.3,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.arc(0,0,w/2,0,7);c.fill();c.stroke();c.beginPath();c.arc(0,0,w*.2,0,7);c.fillStyle=C.obst;c.fill()}},
   medidor:{n:'Medidor CFE',g:'ele',a:0,w:0.45,h:0.45,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.arc(0,0,w/2,0,7);c.fill();c.stroke();txt(c,'M',w*.5,C)}},
   tablero:{n:'Tablero',g:'ele',a:0,w:0.5,h:0.35,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();txt(c,'TAB',h*.38,C)}},
+  gabca:{n:'Gabinete / interruptor CA',g:'ele',a:0,w:0.5,h:0.35,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();txt(c,'CA',h*.5,C)}},
+  trafo:{n:'Transformador',g:'ele',a:0,w:1.2,h:1.0,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();[-.14,.14].forEach(k=>{c.beginPath();c.arc(w*k,0,h*.26,0,7);c.stroke()})}},
+  planta:{n:'Planta de emergencia',g:'ele',a:0,w:2.0,h:1.0,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.rect(-w/2,-h/2,w,h);c.fill();c.stroke();c.beginPath();c.arc(0,0,h*.32,0,7);c.stroke();txt(c,'G',h*.36,C)}},
   poste:{n:'Poste / acometida',g:'ele',a:9,w:0.4,h:0.4,d:(c,w,h,C)=>{O(c,C);c.beginPath();c.arc(0,0,w/2,0,7);c.fill();c.stroke();const r=w*.32;c.beginPath();c.moveTo(-r,-r);c.lineTo(r,r);c.moveTo(r,-r);c.lineTo(-r,r);c.stroke()}},
 };
 
 /* ---------- datos ---------- */
+const TIPOS=['DIN','QO','QP','Moldeada','Fusible','Otro'];
 function newVisit(name){return ensureVisit({id:uid(),info:{cliente:name||'Nueva visita',contacto:'',direccion:'',fecha:today(),techo:'Losa',tarifa:'',notas:''},objs:[],bg:null,bgScale:0.15,bgOpacity:0.75,bgX:0,bgY:0,panel:{w:1.134,h:2.278,W:600}})}
 function ensureVisit(v){v.info.tecnico??='';v.cc=Object.assign({ubicacion:'',marca:'',sistema:'',principal:0,polos:'',acometida:'',material:'Cu',neutro:'',tierra:'',tierraFisica:'',espacios:0,circuitos:[]},v.cc||{});v.tray=Object.assign({distancia:0,canalizacion:'',ruta:''},v.tray||{});v.info.telefono??='';v.info.coords??='';
   const deep=(d,c)=>{if(!c||typeof c!=='object')return d;for(const k in d)if(d[k]&&typeof d[k]==='object')d[k]=deep(d[k],c[k]);else if(c[k]!==undefined)d[k]=c[k];return d};
-  const na=v.ck&&typeof v.ck.na==='object'?v.ck.na:null;v.ck=deep({inversorKW:'',compra:'',tools:{escalera:false,flexometro:false,multimetro:false,guantes:false,caja:false,epp:false},accesoDomicilio:'',tipoEscalera:'',accesoAzotea:'',trafo:{tipo:'',kva:'',fases:''},medidor:'',suministro:'',
-    itm:{v:'',amp:'',tipo:'',inAwg:'',inN:'',outAwg:'',outN:''},cdc:{v:'',amp:'',inAwg:'',inN:'',intV:'',intAmp:'',intTipo:'',outAwg:'',outN:''},planta:'',zona:{recub:'',grosor:'',lamina:'',laminaOtro:'',desc:''},
-    req:{inversor:'',inversorOtra:'',minisplit:'',horarios:'',accesos:'',otro:''},prop:{ruta:'',filas:''},casa:{altura:'',pisos:'',entrepiso:''}},v.ck);if(na)v.ck.na=na;
+  const na=v.ck&&typeof v.ck.na==='object'?v.ck.na:null;v.ck=deep({inversorKW:'',compra:'',tools:{escalera:false,flexometro:false,multimetro:false,guantes:false,caja:false,epp:false},accesoDomicilio:'',tipoEscalera:'',accesoAzotea:'',trafo:{tipo:'',kva:'',fases:''},servicio:'',medidor:'',suministro:'',notasElec:'',notasTecho:'',plantaDesc:'',
+    itm:{v:'',amp:'',tipo:'',tipoOtro:'',inAwg:'',inF:'',inN:'',outAwg:'',outF:'',outN:''},cdc:{v:'',amp:'',tipo:'',tipoOtro:'',num:'',inAwg:'',inF:'',inN:'',intV:'',intAmp:'',intTipo:'',outAwg:'',outF:'',outN:''},planta:'',zona:{recub:'',recubOtro:'',grosor:'',lamina:'',laminaOtro:'',desc:''},
+    req:{inversor:'',inversorOtra:'',minisplit:'',minisplitDesc:'',horarios:'',accesos:'',otro:''},prop:{ruta:'',filas:''},casa:{altura:'',pisos:'',entrepiso:''}},v.ck);if(na)v.ck.na=na;
+  // Visitas anteriores: lo que era texto libre se conserva tal cual junto a las opciones nuevas.
+  {const k=v.ck;for(const q of[k.itm,k.cdc])if(q.tipo&&!TIPOS.includes(q.tipo)){q.tipoOtro=q.tipo;q.tipo='Otro'}
+    if(k.planta&&!['Sí','No tiene'].includes(k.planta)){k.plantaDesc=k.planta;k.planta=/^\s*(no|sin|ningun)/i.test(k.planta)?'No tiene':'Sí'}
+    if(k.req.minisplit&&!['Sí','No'].includes(k.req.minisplit)){k.req.minisplitDesc=k.req.minisplit;k.req.minisplit=''}}
   v.sun=Object.assign({on:true,lat:28.6,h0:10,h1:14},v.sun||{});return v}
 function sampleVisit(){const v=newVisit('Ejemplo · Residencia (borrar)');
   Object.assign(v.info,{direccion:'Dirección de ejemplo',techo:'Losa',tarifa:'1F',notas:'Visita de ejemplo para ver cómo funciona. Crea uno nuevo desde el inicio.'});
@@ -600,6 +620,9 @@ function changed(){syncP(true);S.mod=Date.now();save();draw();updCk();refreshCtx
 function a2w(a,lx,ly){const r=rad(a.rot||0),c=Math.cos(r),s=Math.sin(r);return{x:a.x+lx*c-ly*s,y:a.y+lx*s+ly*c}}
 function w2a(a,p){const r=-rad(a.rot||0),c=Math.cos(r),s=Math.sin(r),dx=p.x-a.x,dy=p.y-a.y;return{x:dx*c-dy*s,y:dx*s+dy*c}}
 /* ---------- sombras: sol del 21 de diciembre y alturas de objetos y pretiles ---------- */
+/* Cuartos sobre la azotea: rectángulo con altura, tapan sol y no dejan poner paneles encima. */
+const CUARTOS=['Cuarto de acceso a azotea','Cuarto de herramientas','Cuarto de servicio'];
+const symN=o=>o.sym==='cuarto'?o.nom||'Cuarto':SYM[o.sym].n;
 const altOf=o=>o.type==='sym'?(o.alt??SYM[o.sym].a??0):(o.alt??(o.kind==='pretil'?0.9:0));
 function northVec(){const N=S.objs.find(o=>o.type==='sym'&&o.sym==='norte'),r=rad(N?N.rot||0:0);return{n:{x:Math.sin(r),y:-Math.cos(r)},e:{x:Math.cos(r),y:Math.sin(r)}}}
 // La latitud sale de las coordenadas de la fachada; si aún no hay, la del proyecto.
@@ -615,8 +638,9 @@ function sunVecs(){if(norteRot()===null)return[];const f=rad(sunLat()),d=rad(-23
     const k=1/Math.tan(alt),dx=Math.sin(az)*e.x+Math.cos(az)*n.x,dy=Math.sin(az)*e.y+Math.cos(az)*n.y;out.push({x:-dx*k,y:-dy*k})}
   return out}
 function casters(){const L=[];for(const o of S.objs){const h=altOf(o);if(!(h>0))continue;
-  if(o.type==='sym'){if(!SYM[o.sym].noObst)L.push({p:{x:o.x,y:o.y},r:Math.max(o.w,o.h)/2,h})}
-  else if(o.type==='poly'&&(o.kind==='pretil'||o.kind==='techo')){const n=o.pts.length,m=o.closed?n:n-1;for(let i=0;i<m;i++){const a=o.pts[i],b=o.pts[(i+1)%n],k=Math.max(1,Math.ceil(dist(a,b)/0.25));for(let j=0;j<=k;j++)L.push({p:{x:a.x+(b.x-a.x)*j/k,y:a.y+(b.y-a.y)*j/k},r:0.13,h})}}}
+  const wall=(P,closed)=>{const n=P.length,m=closed?n:n-1;for(let i=0;i<m;i++){const a=P[i],b=P[(i+1)%n],k=Math.max(1,Math.ceil(dist(a,b)/0.25));for(let j=0;j<=k;j++)L.push({p:{x:a.x+(b.x-a.x)*j/k,y:a.y+(b.y-a.y)*j/k},r:0.13,h})}};
+  if(o.sym==='cuarto')wall(objCorners(o),true);else if(o.type==='sym'){if(!SYM[o.sym].noObst)L.push({p:{x:o.x,y:o.y},r:Math.max(o.w,o.h)/2,h})}
+  else if(o.type==='poly'&&(o.kind==='pretil'||o.kind==='techo'))wall(o.pts,o.closed)}
   return L}
 function segX(a,b,c,d){const o=(p,q,r)=>Math.sign((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x));return o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b)}
 function segRect(p,q,x,y,w,h){const inR=t=>t.x>=x&&t.x<=x+w&&t.y>=y&&t.y<=y+h;if(inR(p)||inR(q))return 0;const C=[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
@@ -634,18 +658,21 @@ function arrayPanels(a){if(PC.has(a))return PC.get(a);
   const P=S.panel,side=faceOf(a)%2,flat=(a.orient==='h')!==!!side,pw=flat?P.h:P.w,ph=flat?P.w:P.h,g=+(side?a.rowGap:a.gap)||0,rg=+(side?a.gap:a.rowGap)||0,sb=+a.setback||0,uw=a.w-2*sb,uh=a.h-2*sb,out=[];out.shaded=0;
   if(uw<pw||uh<ph){PC.set(a,out);return out}
   const cols=Math.floor((uw+g)/(pw+g)),rows=Math.floor((uh+rg)/(ph+rg)),ox=sb+(uw-(cols*pw+(cols-1)*g))/2,oy=sb+(uh-(rows*ph+(rows-1)*rg))/2;
-  const obs=S.objs.filter(o=>o.type==='sym'&&!SYM[o.sym].noObst).map(o=>({c:w2a(a,o),r:Math.max(o.w,o.h)/2+(+a.clear||0)}));
+  const obs=S.objs.filter(o=>o.type==='sym'&&!SYM[o.sym].noObst&&o.sym!=='cuarto').map(o=>({c:w2a(a,o),r:Math.max(o.w,o.h)/2+(+a.clear||0)}));
+  const rooms=S.objs.filter(o=>o.sym==='cuarto').map(o=>objCorners(o).map(p=>w2a(a,p))),lim=Math.max(+a.clear||0,1e-6);
   const caps=[];if(S.sun.on){const sv=sunVecs(),hp=a.hp??0.3;for(const c of casters()){const he=c.h-hp;if(he<=0)continue;const p=w2a(a,c.p);
     for(const s of sv){const q=w2a(a,{x:c.p.x+s.x*he,y:c.p.y+s.y*he});if(Math.max(p.x,q.x)+c.r<0||Math.min(p.x,q.x)-c.r>a.w||Math.max(p.y,q.y)+c.r<0||Math.min(p.y,q.y)-c.r>a.h)continue;caps.push({p,q,r:c.r})}}}
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=ox+i*(pw+g),y=oy+j*(ph+rg);let ok=true;
     for(const b of obs){const nx=clamp(b.c.x,x,x+pw),ny=clamp(b.c.y,y,y+ph);if(Math.hypot(b.c.x-nx,b.c.y-ny)<b.r){ok=false;break}}
+    if(ok)for(const q of rooms)if(q.some((p,i)=>segRect(p,q[(i+1)%4],x,y,pw,ph)<lim)||inPoly({x:x+pw/2,y:y+ph/2},q)){ok=false;break}
     if(!ok)continue;for(const cp of caps)if(segRect(cp.p,cp.q,x,y,pw,ph)<cp.r){ok=false;out.shaded++;break}
     if(ok)out.push({x,y,w:pw,h:ph})}
   PC.set(a,out);return out}
 function drawShadows(c,v,C){if(!S.sun.on)return;const sv=sunVecs();if(!sv.length)return;let any=false;c.beginPath();
   const addP=P=>{let A=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];A+=a.x*b.y-b.x*a.y}if(A<0)P.reverse();P.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();any=true};
   for(const o of S.objs){const h=altOf(o);if(!(h>0))continue;
-    if(o.type==='sym'&&!SYM[o.sym].noObst){const r=Math.max(o.w,o.h)/2*v.s,p=w2s(o,v);for(const s of sv){const q={x:p.x+s.x*h*v.s,y:p.y+s.y*h*v.s},l=Math.hypot(q.x-p.x,q.y-p.y)||1,nx=-(q.y-p.y)/l*r,ny=(q.x-p.x)/l*r;
+    if(o.sym==='cuarto'){const P=objCorners(o).map(p=>w2s(p,v));for(const s of sv){const dx=s.x*h*v.s,dy=s.y*h*v.s;P.forEach((A,i)=>{const B=P[(i+1)%4];addP([{...A},{...B},{x:B.x+dx,y:B.y+dy},{x:A.x+dx,y:A.y+dy}])})}}
+    else if(o.type==='sym'&&!SYM[o.sym].noObst){const r=Math.max(o.w,o.h)/2*v.s,p=w2s(o,v);for(const s of sv){const q={x:p.x+s.x*h*v.s,y:p.y+s.y*h*v.s},l=Math.hypot(q.x-p.x,q.y-p.y)||1,nx=-(q.y-p.y)/l*r,ny=(q.x-p.x)/l*r;
       addP([{x:p.x+nx,y:p.y+ny},{x:q.x+nx,y:q.y+ny},{x:q.x-nx,y:q.y-ny},{x:p.x-nx,y:p.y-ny}]);c.moveTo(q.x+r,q.y);c.arc(q.x,q.y,r,0,2*Math.PI)}}
     else if(o.type==='poly'&&(o.kind==='pretil'||o.kind==='techo')){const n=o.pts.length,m=o.closed?n:n-1;for(let i=0;i<m;i++){const A=w2s(o.pts[i],v),B=w2s(o.pts[(i+1)%n],v);for(const s of sv){const d={x:s.x*h*v.s,y:s.y*h*v.s};addP([{...A},{...B},{x:B.x+d.x,y:B.y+d.y},{x:A.x+d.x,y:A.y+d.y}])}}}}
   if(!any)return;const path=new Path2D();const roofs=S.objs.filter(r=>r.type==='poly'&&r.closed&&r.kind==='techo');
@@ -722,7 +749,7 @@ function drawArray(c,v,a,C,preview){const o=w2s(a,v);c.save();c.translate(o.x,o.
   if(preview){c.fillStyle=C.roofFill;c.fillRect(0,0,a.w,a.h)}for(const p of arrayPanels(a))drawPanel(c,p.x,p.y,p.w,p.h,C);c.restore()}
 function drawFace(c,v,a,C){const i=faceOf(a),m=w2s(a2w(a,a.w/2,a.h/2),v),t=rad(i*90+(a.rot||0)),L=clamp((i%2?a.w:a.h)*v.s*.32,12*C.k,34*C.k),w=L*.42;c.save();c.translate(m.x,m.y);c.rotate(t);c.beginPath();c.moveTo(0,-L);c.lineTo(w,-L+w*1.3);c.lineTo(w*.36,-L+w*1.3);c.lineTo(w*.36,L*.7);c.lineTo(-w*.36,L*.7);c.lineTo(-w*.36,-L+w*1.3);c.lineTo(-w,-L+w*1.3);c.closePath();c.lineJoin='round';c.lineWidth=3*C.k;c.strokeStyle='#1b1b18';c.stroke();c.fillStyle='#f6c90e';c.fill();c.restore()}
 function arrayLabel(c,v,a,C){const n=arrayPanels(a).length;if(n)drawFace(c,v,a,C);const p=w2s(a2w(a,a.w/2,a.h),v);pill(c,p.x,p.y+14*C.k,`${n} mód · ${f2(n*S.panel.W/1000)} kWp${norteRot()===null?'':' · '+sideName(a,faceOf(a))}`,C,{bg:C.panel,fg:'#ffffff',font:`600 ${11.5*C.k}px ${C.mono}`,hit:{t:'arr',o:a}})}
-function drawSym(c,v,o,C){const d=SYM[o.sym];if(!d)return;const p=w2s(o,v);c.save();c.translate(p.x,p.y);c.rotate(rad(o.rot||0));c.scale(v.s,v.s);d.d(c,o.w,o.h,C);c.restore()}
+function drawSym(c,v,o,C){const d=SYM[o.sym];if(!d)return;const p=w2s(o,v);c.save();c.translate(p.x,p.y);c.rotate(rad(o.rot||0));c.scale(v.s,v.s);d.d(c,o.w,o.h,C,o);c.restore()}
 function drawText(c,v,o,C){const p=w2s(o,v);c.font=`500 ${(o.size||14)*C.k}px ${C.sans}`;c.textAlign='left';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=4*C.k;c.strokeStyle=C.canvas;c.save();c.translate(p.x,p.y);if(c===ctx)c.rotate(-ROT);c.strokeText(o.t,0,0);c.fillStyle=C.ink;c.fillText(o.t,0,0);c.restore()}
 function rotHandle(o){const r=rad(o.rot||0),d={x:Math.sin(r),y:-Math.cos(r)};let top;
   if(o.type==='sym'){const c=w2s(o);top={x:c.x+d.x*o.h*view.s/2,y:c.y+d.y*o.h*view.s/2}}else top=w2s(a2w(o,o.w/2,0));
@@ -737,7 +764,7 @@ function render(c,v,W,H,C,exp){
   drawShadows(c,v,C);
   for(const o of objs){if(o.type==='array')drawArray(c,v,o,C);else if(o.type==='sym'&&!(exp&&o.pend))drawSym(c,v,o,C)}
   for(const o of objs){if(o.type==='poly')polyLabels(c,v,o,C);else if(o.type==='array')arrayLabel(c,v,o,C);else if(o.type==='text')drawText(c,v,o,C);
-    else if(o.type==='sym'&&!exp&&v.s>42&&o.sym!=='norte'&&o.sym!=='panel'){const p=w2s(o,v);c.font=`500 11px ${C.sans}`;c.textAlign='center';c.textBaseline='top';c.fillStyle=C.muted;c.save();c.translate(p.x,p.y);c.rotate(-ROT);c.fillText(SYM[o.sym].n+(altOf(o)>0?` · h ${f2(altOf(o))} m`:''),0,Math.max(o.w,o.h)*v.s/2+4);c.restore()}}
+    else if(o.type==='sym'&&!exp&&v.s>42&&o.sym!=='norte'&&o.sym!=='cuarto'&&o.sym!=='panel'){const p=w2s(o,v);c.font=`500 11px ${C.sans}`;c.textAlign='center';c.textBaseline='top';c.fillStyle=C.muted;c.save();c.translate(p.x,p.y);c.rotate(-ROT);c.fillText(SYM[o.sym].n+(altOf(o)>0?` · h ${f2(altOf(o))} m`:''),0,Math.max(o.w,o.h)*v.s/2+4);c.restore()}}
   for(const o of objs)if(o.cot&&(o.type==='sym'||o.type==='array'))drawCotas(c,v,o,C);
   if(exp)return;
   const so=getSel();
@@ -748,6 +775,7 @@ function render(c,v,W,H,C,exp){
     else if(so.type==='poly'){c.setLineDash([]);if(canEdit(so))so.pts.forEach(q=>{const p=w2s(q,v);c.fillStyle=C.surface;c.lineWidth=2.5;c.beginPath();c.arc(p.x,p.y,10,0,7);c.fill();c.stroke()});if(selSeg!=null&&selSeg<so.pts.length)drawSegSel(c,v,so,C)}
     else if(so.type==='text'){const p=w2s(so,v);c.font=`500 ${so.size||14}px ${C.sans}`;const tw=c.measureText(so.t).width;c.save();c.translate(p.x,p.y);c.rotate(-ROT);c.strokeRect(-6,-(so.size||14)/2-6,tw+12,(so.size||14)+12);c.restore()}
     c.setLineDash([]);
+    if(so.sym==='cuarto'&&canEdit(so)){const h=w2s(objCorners(so)[2],v);c.fillStyle=C.sel;rr(c,h.x-11,h.y-11,22,22,5);c.fill();c.strokeStyle=C.surface;c.lineWidth=2;c.beginPath();c.moveTo(h.x-4,h.y+4);c.lineTo(h.x+4,h.y-4);c.stroke()}
     if((so.type==='sym'||so.type==='array')&&!so.cot)drawCotas(c,v,so,C);
     if(so.lock){const b=objCenter(so.type==='poly'?{type:'sym',x:centroid(so.pts).x,y:centroid(so.pts).y}:so),q=w2s(b,v);pill(c,q.x,q.y-26,'Bloqueado',C,{bg:C.sel,fg:'#1a1205',font:`600 12px ${C.sans}`})}
     if((so.type==='sym'||so.type==='array')&&canEdit(so)){const r=rotHandle(so);c.strokeStyle=C.sel;c.lineWidth=2;c.beginPath();c.moveTo(r.base.x,r.base.y);c.lineTo(r.h.x,r.h.y);c.stroke();
@@ -758,6 +786,7 @@ function render(c,v,W,H,C,exp){
     if(d.m==='pencil'){c.strokeStyle=C.accent;c.lineWidth=3;c.lineJoin='round';c.lineCap='round';c.beginPath();d.pts.forEach((q,i)=>{const p=w2s(q,v);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)});c.stroke();
       if(d.pts.length>8){const a=w2s(d.pts[0],v),b=w2s(d.pts[d.pts.length-1],v);if(dist(a,b)<40){c.fillStyle=C.accent;c.globalAlpha=.25;c.beginPath();c.arc(a.x,a.y,20,0,7);c.fill();c.globalAlpha=1}}}
     if(d.m==='rect'){const A=w2s(d.a,v),B=w2s(d.b,v);c.strokeStyle=C.accent;c.lineWidth=2.4;c.setLineDash([6,4]);c.strokeRect(A.x,A.y,B.x-A.x,B.y-A.y);c.setLineDash([]);pill(c,(A.x+B.x)/2,Math.min(A.y,B.y)-14,`${f2(Math.abs(d.b.x-d.a.x))} × ${f2(Math.abs(d.b.y-d.a.y))} m`,C)}
+    if(d.m==='room'){const o=roomOf(d);drawSym(c,v,o,C);const q=w2s(o,v);pill(c,q.x,Math.min(...objCorners(o).map(p=>w2s(p,v).y))-16,`${f2(o.w)} × ${f2(o.h)} m`,C)}
     if(d.m==='array'){const a={x:Math.min(d.a.x,d.b.x),y:Math.min(d.a.y,d.b.y),w:Math.abs(d.b.x-d.a.x),h:Math.abs(d.b.y-d.a.y),rot:0,orient:opts.orient,gap:.02,rowGap:.05,setback:.3,clear:.4};drawArray(c,v,a,C,true);arrayLabel(c,v,a,C)}
     if(d.m==='measure'||d.m==='scale')measureLine(c,v,d.a,d.b,C)}
   if(lastMeasure)measureLine(c,v,lastMeasure.a,lastMeasure.b,C);
@@ -801,7 +830,10 @@ function hitTest(p,touch){const w=s2w(p),tol=(touch?16:9)/view.s,Lr={poly:0,arra
   return null}
 function moveObj(o,dx,dy){if(o.type==='poly')o.pts.forEach(p=>{p.x+=dx;p.y+=dy});else{o.x+=dx;o.y+=dy}}
 let penT=0,penId=null;
-const LOUPE_MODES=['wall','pencil','rect','array','measure','scale','vertex','node'];
+/* Cuarto trazado de esquina a esquina: queda alineado con el techo aunque esté girado. */
+function roomOf(d){const t=refAngle(),k=t-Math.round(t/(Math.PI/2))*Math.PI/2,cs=Math.cos(k),sn=Math.sin(k),dx=d.b.x-d.a.x,dy=d.b.y-d.a.y,r2=x=>Math.round(x*100)/100;
+  return{type:'sym',sym:'cuarto',nom:opts.cuarto,x:(d.a.x+d.b.x)/2,y:(d.a.y+d.b.y)/2,w:r2(Math.abs(dx*cs+dy*sn)),h:r2(Math.abs(-dx*sn+dy*cs)),rot:+(k*180/Math.PI).toFixed(2)}}
+const LOUPE_MODES=['wall','room','pencil','rect','array','measure','scale','vertex','node'];
 cv.addEventListener('pointerdown',e=>{
   // Con lápiz: el lápiz dibuja, la palma se ignora y el dedo mueve la vista.
   if(e.pointerType==='pen'){penT=Date.now();penId=e.pointerId;if(ptrs.size){if(drag&&drag.snap&&drag.moved)S.objs=JSON.parse(drag.snap);ptrs.clear();pinch=drag=loupe=null}}else if(penId!=null)return;
@@ -814,6 +846,7 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='select'){const so=getSel(),ed=canEdit(so);
     if(ed&&(so.type==='sym'||so.type==='array')&&dist(rotHandle(so).h,p)<26){drag={m:'rotate',o:so,snap:snapState(),moved:false,touch};return}
     if(ed&&so.type==='poly'){const vi=so.pts.findIndex(q=>dist(w2s(q),p)<(touch?24:14));if(vi>=0){drag={m:'vertex',o:so,i:vi,sq:squareAt(so,vi),snap:snapState(),moved:false,touch,p0:p};return}}
+    if(ed&&so.sym==='cuarto'&&dist(w2s(objCorners(so)[2]),p)<(touch?26:16)){drag={m:'resizeR',o:so,f:objCorners(so)[0],snap:snapState(),moved:false,touch};return}
     if(ed&&so.type==='array'&&dist(w2s(a2w(so,so.w,so.h)),p)<(touch?26:16)){drag={m:'resize',o:so,snap:snapState(),moved:false,touch};return}
     const lb=hitLabel(p);if(lb){drag={m:'lab',l:lb,p0:p,ox:view.ox,oy:view.oy,touch};return}
     const h=hitTest(p,touch);
@@ -824,6 +857,7 @@ cv.addEventListener('pointerdown',e=>{
   if(tool==='techo'&&nodes){const nl=hitLabel(p,'node');if(nl){drag={m:'lab',l:nl,p0:p,ox:view.ox,oy:view.oy,touch};return}}
   if(tool==='pretil'){const a=snapWall(w,null,touch);drag={m:'wall',a,b:a,p0:p,touch}}
   if(tool==='techo'){drag=opts.roof==='rect'?{m:'rect',a:w,b:w,touch}:opts.roof==='nodos'?{m:'node',p:snapNode(w,touch),touch}:{m:'pencil',pts:[w],touch}}
+  else if(tool==='cuarto')drag={m:'room',a:w,b:w,touch};
   else if(tool==='paneles')drag={m:'array',a:w,b:w,touch};
   else if(tool==='medir')drag={m:'measure',a:w,b:w,touch};
   else if(tool==='scale')drag={m:'scale',a:w,b:w,touch};
@@ -846,6 +880,7 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=p
     case'move':if(!d.started){if(dist(p,d.p0)<(d.touch?8:3))return;d.started=true}moveObj(d.o,w.x-d.last.x,w.y-d.last.y);d.last=w;d.moved=true;break;
     case'vertex':{if(!d.moved&&dist(p,d.p0)<4)return;const n=d.o.pts.length;let q={x:w.x,y:w.y};d.snapTo=null;{let bd=d.touch?22:12;for(const o2 of S.objs){if(o2.type!=='poly')continue;o2.pts.forEach((r,ri)=>{if(o2===d.o&&ri===d.i)return;const dd=dist(w2s(r),p);if(dd<bd){bd=dd;d.snapTo=r}})}}
       if(d.snapTo)q={x:d.snapTo.x,y:d.snapTo.y};else if(opts.snap&&!d.sq){const nb=[];if(d.o.closed||d.i>0)nb.push(d.o.pts[(d.i-1+n)%n]);if(d.o.closed||d.i<n-1)nb.push(d.o.pts[(d.i+1)%n]);nb.forEach(b=>{if(Math.abs(q.x-b.x)*view.s<12)q.x=b.x;if(Math.abs(q.y-b.y)*view.s<12)q.y=b.y})}d.o.pts[d.i]=q;if(d.sq&&opts.snap)d.sq(q);d.moved=true;break}
+    case'resizeR':{const o=d.o,r=rad(o.rot||0),cs=Math.cos(r),sn=Math.sin(r),x=w.x-d.f.x,y=w.y-d.f.y,q=n=>Math.max(.3,Math.round(n*20)/20);o.w=q(x*cs+y*sn);o.h=q(-x*sn+y*cs);o.x=d.f.x+(o.w*cs-o.h*sn)/2;o.y=d.f.y+(o.w*sn+o.h*cs)/2;d.moved=true;break}
     case'resize':{const l=w2a(d.o,w);d.o.w=Math.max(1,l.x);d.o.h=Math.max(1,l.y);d.moved=true;break}
     case'rotate':{const o=d.o,cW=objCenter(o),c=w2s(cW);delete o.pend;let a=Math.atan2(p.y-c.y,p.x-c.x)*180/Math.PI+90;a=Math.round(a/5)*5;const m45=Math.round(a/45)*45;if(Math.abs(a-m45)<=5)a=m45;a=((a%360)+360)%360;
       o.rot=a;if(o.type==='array'){const r=rad(a),cs=Math.cos(r),sn=Math.sin(r);o.x=cW.x-(o.w/2*cs-o.h/2*sn);o.y=cW.y-(o.w/2*sn+o.h/2*cs)}d.moved=true;break}
@@ -860,9 +895,10 @@ function up(e){if(e.pointerId===penId)penId=null;if(!ptrs.has(e.pointerId))retur
     case'wall':wallUp(d,pos(e));break;
     case'lab':if(d.l.t==='node')editNodeLen(d.l.i);else if(d.l.t==='side'){sel=d.l.o.id;selSeg=d.l.i;refreshCtx()}else if(!d.l.o.de){sel=d.l.o.id;selSeg=null;refreshCtx()}break;
     case'node':{const q=d.p;if(q.k==='close'){finishNodes(true);break}if(!nodes)nodes={pts:[]};const last=nodes.pts[nodes.pts.length-1];if(last&&dist(last,q)*view.s<8)break;nodes.pts.push({x:q.x,y:q.y});refreshCtx();updUndo();break}
-    case'move':case'vertex':case'resize':case'rotate':if(d.moved){pushUndo(d.snap);changed()}break;
+    case'move':case'vertex':case'resize':case'resizeR':case'rotate':if(d.moved){pushUndo(d.snap);changed()}break;
     case'pencil':{const r=straighten(d.pts);if(r&&r.pts.length>=2){let L=0;for(let i=1;i<r.pts.length;i++)L+=dist(r.pts[i],r.pts[i-1]);if(L*view.s>16){pushUndo();const o={id:uid(),type:'poly',kind:r.closed?'techo':'linea',closed:r.closed,pts:r.pts};S.objs.push(o);if(r.closed)afterRoof(o);else{changed();toast('Línea agregada. Termina cerca del inicio para cerrar el techo.')}break}}break}
     case'rect':{const x=Math.min(d.a.x,d.b.x),y=Math.min(d.a.y,d.b.y),w=Math.abs(d.b.x-d.a.x),h=Math.abs(d.b.y-d.a.y);if(w>0.3&&h>0.3){pushUndo();const o={id:uid(),type:'poly',kind:'techo',closed:true,pts:[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}]};S.objs.push(o);afterRoof(o)}break}
+    case'room':{const o={id:uid(),...roomOf(d)};if(o.w<.3||o.h<.3){if(dist(d.a,d.b)*view.s>16)break;o.x=d.a.x;o.y=d.a.y;o.w=o.h=2}pushUndo();S.objs.push(o);sel=o.id;setTool('select');if(selMode==='borrar')setSelMode('mover');changed();openObjSettings(o);break}
     case'array':{const x=Math.min(d.a.x,d.b.x),y=Math.min(d.a.y,d.b.y),w=Math.abs(d.b.x-d.a.x),h=Math.abs(d.b.y-d.a.y);if(w>1&&h>1){pushUndo();const o={id:uid(),type:'array',x,y,w,h,rot:0,orient:opts.orient,gap:0.02,rowGap:0.05,setback:0.3,clear:0.4};S.objs.push(o);sel=o.id;setTool('select');if(selMode==='borrar')setSelMode('mover');changed()}break}
     case'measure':lastMeasure={a:d.a,b:d.b};refreshCtx();break;
     case'scale':{const L=dist(d.a,d.b);if(L*view.s<12)break;askScale(d.a,d.b,L);break}
@@ -937,9 +973,9 @@ function drawNodes(c,v,C){const d=drag&&drag.m==='node'?drag:null;if(!nodes&&!d)
 let selMode='mover';
 function setSelMode(m){selMode=m;refreshMode();refreshCtx();draw()}
 const canEdit=o=>!!o&&tool==='select'&&selMode==='mover'&&!o.lock;
-const objName=o=>o.type==='sym'?SYM[o.sym].n:o.type==='array'?'Arreglo de paneles':o.type==='poly'?KIND[o.kind]:'Nota';
+const objName=o=>o.type==='sym'?symN(o):o.type==='array'?'Arreglo de paneles':o.type==='poly'?KIND[o.kind]:'Nota';
 function deleteObj(o){if(sheetEl&&sheetEl._obj)closeSheet();if(o.lock){toast(`${objName(o)} está bloqueado. Desbloquéalo para borrarlo.`);return}pushUndo();S.objs=S.objs.filter(x=>x!==o);if(sel===o.id){sel=null;selSeg=null}changed();toast(`Borrado: ${objName(o)}.`,{label:'Deshacer',fn:undo})}
-const TOOLN={techo:'Dibujando techo',pretil:'Pretil y muros',paneles:'Colocando paneles',medir:'Midiendo',scale:'Calibrando escala',movebg:'Moviendo el fondo'};
+const TOOLN={techo:'Dibujando techo',pretil:'Pretil y muros',paneles:'Colocando paneles',cuarto:'Dibujando cuarto',medir:'Midiendo',scale:'Calibrando escala',movebg:'Moviendo el fondo'};
 function refreshMode(){const el=$('#modeBar');if(!el)return;
   if(tool==='select')el.innerHTML='';
   else el.innerHTML=`<div class="mchip"><span class="dot"></span>${TOOLN[tool]||''}<button type="button" class="cb icon" data-m="exit" aria-label="Salir de la herramienta">${ICON.x}</button></div>`}
@@ -965,7 +1001,7 @@ function refreshCtx(){PC.clear();const bar=$('#ctxBar'),o=getSel();let h='';
     const close=`<button class="cb icon" data-a="desel" aria-label="Quitar selección">${ICON.x}</button>`;
     if(o.type==='poly'&&selSeg!=null&&selSeg<o.pts.length){const[sa,sb]=segEnds(o,selSeg);h=`${close}<span class="ctx-title">Lado <span class="mono" style="font-size:17px;color:var(--ink)">${f2(dist(sa,sb))} m</span></span><button class="cb primary" data-a="setlen">${ICON.edit}Poner medida</button>${o.kind==='techo'&&o.closed?`<button class="cb" data-a="edgep">Pretil: ${(altOf(o)||edgeP(o,selSeg)?.alt)?f2(altOf(o)||edgeP(o,selSeg).alt)+' m':'sin'}</button>`:''}<button class="cb" data-a="flipfix">⇄ Cambiar punto fijo</button><button class="cb" data-a="wholepoly">Todo el contorno</button><div class="ctx-hint">El cuadro naranja se queda fijo; la flecha marca hacia dónde crece o se acorta el lado.</div>`}
     else if(o.type==='sym'&&o.sym==='norte')h=`${close}<span class="ctx-title">¿Dónde queda el sur?</span><button class="cb primary" data-a="comp">Usar la brújula</button><button class="cb" data-a="r90">${ICON.rot}Girar 90°</button><button class="cb" data-a="desel">${ICON.check}Listo</button><div class="ctx-hint">Gira la flecha con el círculo hasta que la S apunte al sur.</div>`;
-    else if(o.type==='sym')h=`${close}<span class="ctx-title">${esc(SYM[o.sym].n)}</span><button class="cb" data-a="r90">${ICON.rot}Girar</button><button class="cb" data-a="cfg">${ICON.cfg}Medidas</button><button class="cb" data-a="cotas">${ICON.ruler}Cotas</button><button class="cb" data-a="dup">${ICON.dup}Duplicar</button><button class="cb danger" data-a="del">${ICON.del}Borrar</button><div class="ctx-hint">Arrástralo a su lugar · gira con el círculo</div>`;
+    else if(o.type==='sym')h=`${close}<span class="ctx-title">${esc(symN(o))}${o.sym==='cuarto'?` <span class="mono">${f2(o.w)} × ${f2(o.h)} m</span>`:''}</span><button class="cb" data-a="r90">${ICON.rot}Girar</button><button class="cb" data-a="cfg">${ICON.cfg}Medidas</button><button class="cb" data-a="cotas">${ICON.ruler}Cotas</button><button class="cb" data-a="dup">${ICON.dup}Duplicar</button><button class="cb danger" data-a="del">${ICON.del}Borrar</button><div class="ctx-hint">${o.sym==='cuarto'?'Arrástralo a su lugar · la esquina naranja cambia el tamaño':'Arrástralo a su lugar · gira con el círculo'}</div>`;
     else if(o.type==='array'){const n=arrayPanels(o).length;const shd=arrayPanels(o).shaded;h=`${close}<span class="ctx-title">${n} módulos <span class="mono">${f2(n*S.panel.W/1000)} kWp${shd?` · ${shd} con sombra`:''}</span></span><button class="cb" data-a="module">${ICON.cfg}${esc(S.panel.marca?S.panel.marca+' '+S.panel.W+' W':S.panel.W+' W')}</button><div class="seg"><button data-a="or-v" aria-pressed="${o.orient!=='h'}">Vertical</button><button data-a="or-h" aria-pressed="${o.orient==='h'}">Horizontal</button></div><button class="cb" data-a="cara">${ICON.face}Miran: ${sideName(o,faceOf(o))}</button><button class="cb" data-a="align">${ICON.align}Alinear al techo</button><button class="cb" data-a="cotas">${ICON.ruler}Cotas</button><button class="cb" data-a="cfg">${ICON.cfg}Ajustes</button><button class="cb danger" data-a="del">${ICON.del}Borrar</button><div class="ctx-hint">Esquina naranja: cambiar tamaño · círculo: girar</div>`}
     else if(o.type==='poly'){let per=0;const n=o.pts.length,m=o.closed?n:n-1;for(let i=0;i<m;i++)per+=dist(o.pts[i],o.pts[(i+1)%n]);
       h=`${close}<span class="ctx-title">${KIND[o.kind]} <span class="mono">${o.closed?`${Math.abs(polyArea(o.pts)).toFixed(1)} m²`:`${f2(per)} m`}</span></span><div class="seg">${Object.entries(KIND).map(([k,l])=>`<button data-a="k-${k}" aria-pressed="${o.kind===k}">${l}</button>`).join('')}</div>${o.kind!=='linea'?`<button class="cb" data-a="alt">↕ ${o.kind==='techo'?`Alturas${o.z||houseH()?` ${f2(o.z||houseH())} m`:''}`:`Altura ${f2(altOf(o))} m`}</button>`:''}${n>=3?`<button class="cb" data-a="close">${o.closed?'Abrir':'Cerrar'}</button>`:''}<button class="cb danger" data-a="del">${ICON.del}Borrar</button><div class="ctx-hint">Toca un lado para ponerle su medida exacta · arrastra los puntos para ajustar</div>`}
@@ -977,6 +1013,7 @@ function refreshCtx(){PC.clear();const bar=$('#ctxBar'),o=getSel();let h='';
       :`<button class="cb primary" data-a="done">${ICON.check}Listo</button>${seg}<div class="ctx-hint">${opts.roof==='mano'?'Dibuja el contorno con el dedo; al soltar queda recto, a 90°. Termina donde empezaste para cerrarlo.':'Arrastra con el dedo de una esquina a la opuesta.'} Dos dedos mueven la vista.</div>`)}
   else if(tool==='pretil')h=`<div class="seg">${[.3,.6,.9,1.2].map(x=>`<button data-a="ph-${x}" aria-pressed="${opts.ph===x}">${f2(x)}</button>`).join('')}<button data-a="ph-x" aria-pressed="${![.3,.6,.9,1.2].includes(opts.ph)}">${[.3,.6,.9,1.2].includes(opts.ph)?'Otra':f2(opts.ph)}</button></div><button class="cb" data-a="pall">Toda la orilla</button><button class="cb danger" data-a="pnone">Quitar todo</button><button class="cb primary" data-a="done">${ICON.check}Listo</button><div class="ctx-hint">Elige la altura y toca cada lado con pretil; tócalo otra vez para quitarlo. Arrastra para dibujar un muro en medio.</div>`;
   else if(tool==='paneles')h=`<button class="cb" data-a="module">${ICON.cfg}${esc(modLabel())}</button><button class="tog" data-a="sun" aria-pressed="${S.sun.on}"><span class="sw"></span>Sombras</button>${northSym()?'':'<button class="cb primary" data-a="sur">Marcar el sur</button>'}<div class="seg"><button data-a="po-v" aria-pressed="${opts.orient==='v'}">Vertical</button><button data-a="po-h" aria-pressed="${opts.orient==='h'}">Horizontal</button></div><button class="cb" data-a="done">Cancelar</button><div class="ctx-hint">Arrastra con el dedo sobre el área donde van los paneles. Se acomodan solos y esquivan obstáculos.</div>`;
+  else if(tool==='cuarto')h=`<span class="ctx-title">${esc(opts.cuarto)}</span><button class="cb" data-a="done">Cancelar</button><div class="ctx-hint">Arrastra con el dedo de una esquina del cuarto a la opuesta.</div>`;
   else if(tool==='medir')h=`${lastMeasure?`<span class="ctx-title"><span class="mono" style="font-size:18px;color:var(--ink)">${f2(dist(lastMeasure.a,lastMeasure.b))} m</span></span>`:''}<button class="cb primary" data-a="done">${ICON.check}Listo</button><div class="ctx-hint">Arrastra de un punto a otro para medir.</div>`;
   else if(tool==='scale')h=`<button class="cb" data-a="done">Cancelar</button><div class="ctx-hint"><b>Calibrar:</b> traza con el dedo sobre algo cuya medida conozcas (un lado del techo) y escribe cuánto mide.</div>`;
   else if(tool==='movebg')h=`<button class="cb primary" data-a="done">${ICON.check}Listo</button><div class="ctx-hint">Arrastra la imagen para acomodarla.</div>`;
@@ -1093,8 +1130,9 @@ function openFace(o){pushUndo();const turn=v=>{const c=objCenter(o),r=rad(v),cs=
     body.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=b.dataset.f;if(f==='n'){closeSheet();askNorth();return}
       if(f==='a')delete o.cara;else if(f==='s'){o.cara=autoSide(o);turn((((o.rot||0)+180-sideAz(o,o.cara))%360+360)%360)}else o.cara=+f;paint();draw()})};paint()},{onClose:changed,obj:true})}
 function openObjSettings(o){pushUndo();
-  if(o.type==='sym')openSheet(SYM[o.sym].n,body=>{body.innerHTML=`<div class="sec"><div class="g2">${stepper('o-w','Ancho',o.w,0.05,'m',0.05)}${stepper('o-h','Largo',o.h,0.05,'m',0.05)}</div>${stepper('o-r','Giro',o.rot||0,15,'grados',-360)}${stepper('o-alt','Altura sobre el techo',altOf(o),0.1,'m')}</div><button class="bigbtn" type="button" id="o-dup">${ICON.dup}Duplicar</button>`;
-    bindSteppers(body,{'o-w':v=>o.w=v,'o-h':v=>o.h=v,'o-r':v=>o.rot=v,'o-alt':v=>o.alt=v});body.querySelector('#o-dup').onclick=()=>{closeSheet();duplicate(o)}},{onClose:changed,obj:true});
+  if(o.type==='sym')openSheet(symN(o),body=>{const cu=o.sym==='cuarto';body.innerHTML=`<div class="sec">${cu?`<div class="field"><label>¿Qué cuarto es?</label><div class="chips" id="o-tc">${CUARTOS.map(n=>`<button type="button" class="chip" data-n="${n}" aria-pressed="${symN(o)===n}">${n.replace('Cuarto de ','').replace(/^./,x=>x.toUpperCase())}</button>`).join('')}</div></div><div class="field"><label for="o-nom">Nombre</label><input id="o-nom" type="text" maxlength="40" value="${esc(symN(o))}" autocomplete="off"></div>`:''}<div class="g2">${stepper('o-w','Ancho',o.w,0.05,'m',0.05)}${stepper('o-h','Largo',o.h,0.05,'m',0.05)}</div>${stepper('o-r','Giro',o.rot||0,15,'grados',-360)}${stepper('o-alt','Altura sobre el techo',altOf(o),0.1,'m')}</div><button class="bigbtn" type="button" id="o-dup">${ICON.dup}Duplicar</button>`;
+    bindSteppers(body,{'o-w':v=>o.w=v,'o-h':v=>o.h=v,'o-r':v=>o.rot=v,'o-alt':v=>o.alt=v});if(cu){const inp=body.querySelector('#o-nom'),L=body.querySelectorAll('#o-tc .chip'),up=()=>{L.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.n===o.nom)));save();draw()};inp.oninput=()=>{o.nom=inp.value.trim();up()};L.forEach(b=>b.onclick=()=>{inp.value=o.nom=b.dataset.n;up()})}
+    body.querySelector('#o-dup').onclick=()=>{closeSheet();duplicate(o)}},{onClose:changed,obj:true});
   else if(o.type==='array')openSheet('Ajustes del arreglo',body=>{const cnt=()=>{PC.clear();const L=arrayPanels(o),n=L.length;body.querySelector('#o-n').innerHTML=`${n} módulos · <b>${f2(n*S.panel.W/1000)} kWp</b>${L.shaded?` · ${L.shaded} descartados por sombra`:''}`};
     body.innerHTML=`<p class="mono" id="o-n" style="margin:0;font-size:16px"></p><div class="sec"><h3>Área</h3><div class="g2">${stepper('a-w','Ancho',o.w,0.5,'m',1)}${stepper('a-h','Largo',o.h,0.5,'m',1)}</div>${stepper('a-r','Giro',o.rot||0,5,'grados',-360)}${stepper('a-hp','Altura de la estructura (para sombras)',o.hp??0.3,0.05,'m')}</div>
       <div class="sec"><h3>Separaciones</h3><div class="g2 wrap">${stepper('a-g','Entre módulos',o.gap,0.01,'m')}${stepper('a-rg','Pasillo entre filas',o.rowGap,0.05,'m')}${stepper('a-sb','Retiro de orilla',o.setback,0.05,'m')}${stepper('a-cl','Holgura a obstáculos',o.clear,0.05,'m')}</div></div>
@@ -1104,14 +1142,15 @@ function openObjSettings(o){pushUndo();
     body.querySelector('#o-dup').onclick=()=>{closeSheet();duplicate(o)}},{onClose:changed,obj:true})}
 
 /* ---------- objetos ---------- */
-function openObjects(){openSheet('Agregar objeto',body=>{const C=getC();C.k=1;const groups={fv:'Fotovoltaico',obs:'En el techo',ele:'Eléctrico'};
+function openObjects(){openSheet('Agregar objeto',body=>{const C=getC();C.k=1;const groups={obs:'En el techo',ac:'Aire acondicionado',cua:'Cuartos y construcciones',ele:'Eléctrico',fv:'Fotovoltaico'};
   for(const[g,label]of Object.entries(groups)){const sec=document.createElement('div');sec.className='sec';sec.innerHTML=`<h3>${label}</h3><div class="pal"></div>`;const pal=sec.querySelector('.pal');
+    if(g==='cua'){for(const n of[...CUARTOS,'Otro cuarto']){const b=document.createElement('button');b.type='button';b.className='tile';b.innerHTML='<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h18v14h-6M3 5v14h6"/><path d="M9 19a6 6 0 0 1 6-6v6"/></svg>';b.appendChild(document.createTextNode(n));b.onclick=()=>{closeSheet();opts.cuarto=n;setTool('cuarto')};pal.appendChild(b)}body.appendChild(sec);continue}
     for(const[k,d]of Object.entries(SYM)){if(d.g!==g)continue;const b=document.createElement('button');b.type='button';b.className='tile';const c=document.createElement('canvas');c.width=96;c.height=96;b.appendChild(c);b.appendChild(document.createTextNode(d.n));
       const x=c.getContext('2d'),w=k==='panel'?S.panel.w:d.w,hh=k==='panel'?S.panel.h:d.h,s=72/Math.max(w,hh);x.translate(48,48);x.scale(s,s);C.lw=2.6/s;d.d(x,w,hh,C);
       b.onclick=()=>{closeSheet();placeSym(k)};pal.appendChild(b)}
     if(g==='ele'){const b=document.createElement('button');b.type='button';b.className='tile';b.innerHTML=`<span style="width:48px;height:48px;display:grid;place-items:center;font:600 26px var(--f-display)">Aa</span>Nota de texto`;b.onclick=()=>{closeSheet();ask('Nueva nota','Texto','','text',v=>{if(!v.trim())return;const c=freeSpot();pushUndo();const o={id:uid(),type:'text',x:c.x,y:c.y,t:v.trim(),size:14};S.objs.push(o);sel=o.id;setTool('select');changed()})};pal.appendChild(b)}
     body.appendChild(sec)}
-  const p=document.createElement('p');p.textContent='Toca un objeto: aparece al centro de la pantalla y luego lo arrastras a su lugar.';p.style.cssText='margin:0;color:var(--muted);font-size:13px';body.prepend(p)})}
+  const p=document.createElement('p');p.textContent='Toca un objeto: aparece al centro y luego lo arrastras a su lugar. Los cuartos se dibujan con el dedo, de esquina a esquina.';p.style.cssText='margin:0;color:var(--muted);font-size:13px';body.prepend(p)})}
 function freeSpot(){const c=s2w({x:CW/2,y:CH/2-30});let k=0;while(k<12&&S.objs.some(o=>o.type!=='poly'&&o.type!=='array'&&Math.hypot(o.x-c.x,o.y-c.y)<0.3)){c.x+=0.8;c.y+=0.8;k++}return c}
 function placeSym(k){const d=SYM[k],c=freeSpot();pushUndo();const o={id:uid(),type:'sym',sym:k,x:c.x,y:c.y,w:k==='panel'?S.panel.w:d.w,h:k==='panel'?S.panel.h:d.h,rot:0};
   S.objs.push(o);sel=o.id;setTool('select');if(selMode==='borrar')setSelMode('mover');
@@ -1135,7 +1174,7 @@ function openBgSheet(){openSheet('Fondo de Maps o foto',body=>{const q=(S.info.d
   if(S.bg){g('#bCal').onclick=()=>{closeSheet();setTool('scale')};g('#bMove').onclick=()=>{closeSheet();setTool('movebg')};g('#bgOp').oninput=e=>{S.bgOpacity=+e.target.value;save();draw()};g('#bRm').onclick=()=>{S.bg=null;bgImg=null;save();closeSheet();updEmpty()}}})}
 
 /* ---------- datos de la visita ---------- */
-function summary(){PC.clear();let n=0,area=0,shaded=0;const obs={};for(const o of S.objs){if(o.type==='array'){const L=arrayPanels(o);n+=L.length;shaded+=L.shaded}else if(o.type==='sym'){if(o.sym==='panel')n++;else if(SYM[o.sym].g!=='fv')obs[SYM[o.sym].n]=(obs[SYM[o.sym].n]||0)+1}else if(o.type==='poly'&&o.closed&&o.kind==='techo')area+=Math.abs(polyArea(o.pts))}return{n,kwp:n*S.panel.W/1000,area,obs,shaded}}
+function summary(){PC.clear();let n=0,area=0,shaded=0;const obs={};for(const o of S.objs){if(o.type==='array'){const L=arrayPanels(o);n+=L.length;shaded+=L.shaded}else if(o.type==='sym'){if(o.sym==='panel')n++;else if(SYM[o.sym].g!=='fv')obs[symN(o)]=(obs[symN(o)]||0)+1}else if(o.type==='poly'&&o.closed&&o.kind==='techo')area+=Math.abs(polyArea(o.pts))}return{n,kwp:n*S.panel.W/1000,area,obs,shaded}}
 const TECHOS=['Losa','Lámina','Teja','Multipanel','Carport','Piso / suelo'],TARIFAS=['1','1F','DAC','PDBT','GDBT','GDMTO','GDMTH'];
 
 /* ---------- catálogo de módulos (550 W en adelante; medidas de ficha técnica en metros, verificar con la ficha del proveedor) ---------- */
@@ -1189,8 +1228,11 @@ const circRow=(c,i)=>`<div class="circ" data-i="${i}"><input type="text" id="ci-
 const yn=(path,label)=>`<button type="button" class="chip" data-tg="${path}" aria-pressed="${!!getP(path)}">${label}</button>`;
 const numK=(path,label,ph='')=>txtK(path,label,ph,'text','inputmode="decimal"');
 const taK=(path,label,ph='')=>`<div class="field"><label for="${kid(path)}">${label}</label><textarea id="${kid(path)}" data-k="${path}" placeholder="${esc(ph)}">${esc(getP(path))}</textarea></div>`;
-const cable=(pre,label)=>`<p class="sub">${label}</p><div class="g2">${calK(pre+'Awg','Calibre')}${numK(pre+'N','# de conductores')}</div>`;
-function copySummary(){const s=summary(),i=S.info;const t=[`Visita técnica: ${i.cliente}`,i.direccion&&`Dirección: ${i.direccion}`,(i.contacto||i.telefono)&&`Contacto: ${[i.contacto,i.telefono].filter(Boolean).join(' · ')}`,`Fecha: ${i.fecha}`,`Techo: ${i.techo||'—'}${i.tarifa?` · Tarifa ${i.tarifa}`:''}`,`Preliminar: ${s.n} módulos ${S.panel.marca?S.panel.marca+' '+S.panel.modelo+' ':''}de ${S.panel.W} W = ${f2(s.kwp)} kWp`,`Área de techo: ${s.area.toFixed(1)} m²`,Object.keys(s.obs).length&&`Obstáculos: ${Object.entries(s.obs).map(([k,v])=>`${v} ${k}`).join(', ')}`,S.ck.itm.amp&&`ITM principal: ${S.ck.itm.amp} A${S.ck.itm.v?' '+S.ck.itm.v+' V':''}`,S.ck.cdc.amp&&`Centro de carga: ${S.ck.cdc.amp} A`,s.n&&facesTxt()&&`Los paneles miran al: ${facesTxt()}`,S.ck.prop.filas&&`Estructura: ${S.ck.prop.filas}`,S.tray.distancia&&`Trayectoria AC: ${S.tray.distancia} m${S.tray.canalizacion?` en ${S.tray.canalizacion}`:''}`,i.notas&&`Observaciones: ${i.notas}`].filter(Boolean).join('\n');
+const cable=(pre,label)=>`<p class="sub">${label}</p><div class="g2">${calK(pre+'Awg','Calibre')}${numK(pre+'F','Conductores por fase')}</div>${has(getP(pre+'N'))?numK(pre+'N','Conductores en total'):''}`;
+const voltK=p=>field('Voltaje',chipsK(p,['127','127/220','220','440']))+txtK(p,'Voltaje (V), si es otro','Ej. 254/440');
+const tipoK=p=>field('Tipo',chipsK(p,TIPOS))+(getP(p)==='Otro'?txtK(p+'Otro','¿Cuál?'):'');
+const tipoTxt=q=>q.tipo==='Otro'?q.tipoOtro||'Otro':q.tipo;
+function copySummary(){const s=summary(),i=S.info;const t=[`Visita técnica: ${i.cliente}`,i.direccion&&`Dirección: ${i.direccion}`,(i.contacto||i.telefono)&&`Contacto: ${[i.contacto,i.telefono].filter(Boolean).join(' · ')}`,`Fecha: ${i.fecha}`,`Techo: ${i.techo||'—'}${i.tarifa?` · Tarifa ${i.tarifa}`:''}`,`Preliminar: ${s.n} módulos ${S.panel.marca?S.panel.marca+' '+S.panel.modelo+' ':''}de ${S.panel.W} W = ${f2(s.kwp)} kWp`,`Área de techo: ${s.area.toFixed(1)} m²`,Object.keys(s.obs).length&&`Obstáculos: ${Object.entries(s.obs).map(([k,v])=>`${v} ${k}`).join(', ')}`,S.ck.servicio&&`Servicio: ${fasesTxt(S.ck.servicio)}${S.ck.suministro?' · '+S.ck.suministro.toLowerCase():''}`,S.ck.itm.amp&&`ITM principal: ${S.ck.itm.amp} A${S.ck.itm.v?' '+S.ck.itm.v+' V':''}${tipoTxt(S.ck.itm)?' '+tipoTxt(S.ck.itm):''}`,S.ck.cdc.amp&&`Centro de carga: ${S.ck.cdc.amp} A`,s.n&&facesTxt()&&`Los paneles miran al: ${facesTxt()}`,S.ck.prop.filas&&`Estructura: ${S.ck.prop.filas}`,S.tray.distancia&&`Trayectoria AC: ${S.tray.distancia} m${S.tray.canalizacion?` en ${S.tray.canalizacion}`:''}`,S.ck.req.inversor&&`Inversor: ${(S.ck.req.inversor==='Otra'?S.ck.req.inversorOtra||'otro lugar':S.ck.req.inversor).toLowerCase()}`,S.ck.req.minisplit&&`Minisplits: ${[S.ck.req.minisplit,S.ck.req.minisplitDesc].filter(Boolean).join(', ')}`,S.ck.notasElec&&`Notas eléctrico: ${S.ck.notasElec}`,S.ck.notasTecho&&`Notas techo: ${S.ck.notasTecho}`,i.notas&&`Observaciones: ${i.notas}`].filter(Boolean).join('\n');
   navigator.clipboard.writeText(t).then(()=>toast('Resumen copiado.')).catch(()=>openSheet('Resumen',b=>{b.innerHTML=`<p style="margin:0;color:var(--muted)">Mantén presionado el texto para copiarlo.</p><textarea style="height:220px">${esc(t)}</textarea>`;setTimeout(()=>b.querySelector('textarea').select(),60)}))}
 
 /* ---------- visitas ---------- */
@@ -1257,23 +1299,25 @@ async function addPhotos(files,cat){let n=0,gpsMiss=false;for(const f of files){
   if(n)save();if(n)toast(gpsMiss?'Foto agregada, pero no trae ubicación. Escribe las coordenadas aquí abajo.':n===1?'Foto agregada.':`${n} fotos agregadas.`);return n}
 /* ---------- reporte PDF con el formato del checklist ---------- */
 const has=v=>v!==''&&v!=null&&v!==0&&v!==false;
-function checkItems(){const i=S.info,ck=S.ck,pc=k=>PH.filter(p=>p.cat===k).length,ph=k=>{const n=pc(k);return n?`${n} foto${n>1?'s':''}`:'falta foto'},sm=summary(),tools=Object.values(ck.tools).filter(Boolean).length;
+const fasesTxt=n=>n?`${n} fase${n==='1'?'':'s'}`:'';
+function checkItems(){const i=S.info,ck=S.ck,pc=k=>PH.filter(p=>p.cat===k).length,ph=k=>{const n=pc(k);return n?`${n} foto${n>1?'s':''}`:'falta foto'},sm=summary(),el=(v,k)=>'electrico:'+(has(v)||isNa(k)?k:'actual'),tools=Object.values(ck.tools).filter(Boolean).length;
   return[
    ['Datos generales',has(i.cliente)&&has(i.direccion)&&has(i.telefono||i.contacto),has(i.direccion)?esc(i.cliente):'Falta ubicación o teléfono','general:datos'],
    ['Herramienta y equipo',tools===6,`${tools} de 6 revisados`,'general:acceso'],
    ['Accesos',has(ck.accesoAzotea),has(ck.accesoAzotea)?esc(ck.accesoAzotea):'Falta acceso a azotea','general:acceso'],
-   ['Transformador',isNa('transformador')||has(ck.trafo.tipo)&&pc('transformador')>0,`${ck.trafo.tipo||'Sin tipo'}${ck.trafo.kva?' · '+esc(ck.trafo.kva)+' kVA':''} · ${ph('transformador')}`,'electrico:transformador'],
-   ['Medidor y fachada',has(ck.medidor)&&pc('medidor')>0,`${ck.medidor||'Sin ubicación'} · ${ph('medidor')}`,'electrico:medidor'],
-   ['Suministro',has(ck.suministro)&&pc('suministro')>0,`${ck.suministro||'Sin tipo'} · ${ph('suministro')}`,'electrico:suministro'],
-   ['ITM principal',has(ck.itm.amp)&&pc('itm')>0,`${ck.itm.amp?esc(ck.itm.amp)+' A':'Sin amperes'} · ${ph('itm')}`,'electrico:itm'],
-   ['Centro de carga',has(ck.cdc.amp)&&pc('centro')>0,`${ck.cdc.amp?esc(ck.cdc.amp)+' A':'Sin amperes'} · ${ph('centro')}`,'electrico:centro'],
+   ['Transformador',isNa('transformador')||has(ck.trafo.tipo)&&pc('transformador')>0,`${ck.trafo.tipo||'Sin tipo'}${ck.trafo.kva?' · '+esc(ck.trafo.kva)+' kVA':''} · ${ph('transformador')}`,el(ck.trafo.tipo,'transformador')],
+   ['Medidor y fachada',has(ck.medidor)&&pc('medidor')>0,`${ck.medidor||'Sin ubicación'} · ${ph('medidor')}`,el(ck.medidor,'medidor')],
+   ['Fases del servicio',has(ck.servicio),ck.servicio?fasesTxt(ck.servicio):'Sin dato','electrico:actual'],
+   ['Suministro',has(ck.suministro)&&pc('suministro')>0,`${ck.suministro||'Sin tipo'} · ${ph('suministro')}`,el(ck.suministro,'suministro')],
+   ['ITM principal',has(ck.itm.amp)&&pc('itm')>0,`${ck.itm.amp?esc(ck.itm.amp)+' A':'Sin amperes'} · ${ph('itm')}`,el(ck.itm.amp,'itm')],
+   ['Centro de carga',has(ck.cdc.amp)&&pc('centro')>0,`${ck.cdc.amp?esc(ck.cdc.amp)+' A':'Sin amperes'} · ${ph('centro')}`,el(ck.cdc.amp,'centro')],
    ['Trayectoria AC',S.tray.distancia>0&&pc('trayectoria')>0,`${S.tray.distancia?S.tray.distancia+' m':'Sin distancia'} · ${ph('trayectoria')}`,'electrico:trayectoria'],
-   ['Planta de emergencia',has(ck.planta),ck.planta?esc(ck.planta):'Sin dato','electrico:planta'],
-   ['Zona de instalación',has(i.techo)&&pc('azotea')>0,`${i.techo||'Sin tipo'} · ${ph('azotea')}`,'azotea:zona'],
+   ['Planta de emergencia',has(ck.planta),ck.planta?esc([ck.planta,ck.plantaDesc].filter(Boolean).join(' · ')):'Sin dato','electrico:actual'],
+   ['Techo',has(i.techo)&&pc('azotea')>0,`${i.techo||'Sin tipo'} · ${ph('azotea')}`,'azotea:zona'],
    ['Azotea por dentro',isNa('azoteaint')||pc('azoteaint')>0,ph('azoteaint'),'azotea:azoteaint'],
    ['Interior del negocio',isNa('interior')||pc('interior')>0,ph('interior'),'azotea:interior'],
    ['Fachada georreferenciada',pc('fachada')>0&&has(i.coords),`${ph('fachada')}${i.coords?' · '+esc(i.coords):' · sin coordenadas'}`,'azotea:fachada'],
-   ['Requerimientos especiales',has(ck.req.inversor),ck.req.inversor?'Inversor '+esc(ck.req.inversor.toLowerCase()):'Falta lugar del inversor','req:pide'],
+   ['Inversor y minisplits',has(ck.req.inversor)&&has(ck.req.minisplit),`${ck.req.inversor?'Inversor '+esc((ck.req.inversor==='Otra'?ck.req.inversorOtra||'otro lugar':ck.req.inversor).toLowerCase()):'Falta lugar del inversor'} · ${ck.req.minisplit?(ck.req.minisplit==='Sí'?'con minisplits':'sin minisplits'):'falta minisplits'}`,'azotea:zona'],
    ['Altura y orientación',houseH()>0&&!!northSym(),`${houseH()?f2(houseH())+' m de altura':'Sin altura'} · ${northSym()?'sur '+surTxt():'sin orientación'}`,'azotea:medidas'],
    ['Medidas de azotea y propuesta',!!bounds()&&has(ck.prop.filas),bounds()?`${sm.n} módulos · ${f2(sm.kwp)} kWp${ck.prop.filas?' · '+ck.prop.filas:''}`:'Sin croquis','req:prop']]}
 // Avance del checklist en el botón, para ver de un vistazo cuánto falta.
@@ -1298,7 +1342,7 @@ function buildPdf(){if(!window.jspdf){toast('No se cargó el generador de PDF. R
   const table=(hd,rows,ws)=>{const rh=7.2,head=()=>{doc.setFillColor(...NAV);doc.rect(M,y,CWm,rh,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(255,255,255);let x=M;hd.forEach((h,k)=>{doc.text(h,x+2.5,y+4.9);x+=ws[k]});y+=rh};ensure(rh*2);head();
     rows.forEach((r,ix)=>{if(y+rh>H-16){doc.addPage();y=M+6;head()}if(ix%2){doc.setFillColor(...SOFT);doc.rect(M,y,CWm,rh,'F')}doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...INK);let x=M;r.forEach((c,k)=>{doc.text(doc.splitTextToSize(String(c||'-'),ws[k]-4)[0]||'',x+2.5,y+4.9);x+=ws[k]});y+=rh});
     doc.setDrawColor(...LIN);doc.setLineWidth(.2);doc.line(M,y,M+CWm,y);y+=5};
-  const u=(v,s)=>has(v)?`${v} ${s}`:'';const cab=(a,n)=>[has(a)?calLbl(a):'',has(n)?`${n} conductores`:''].filter(Boolean).join(' · ');
+  const u=(v,s)=>has(v)?`${v} ${s}`:'';const cab=(a,f,n)=>[has(a)?calLbl(a):'',has(f)?`${f} por fase`:'',has(n)?`${n} conductores en total`:''].filter(Boolean).join(' · ');
   // encabezado
   const LW=40,LH=LW*191/346;doc.addImage(LOGO,'JPEG',M,6,LW,LH);const tx=M+LW+8,tw=W-M-tx;
   doc.setTextColor(...MUT);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('VISITA TÉCNICA',tx,11);
@@ -1311,23 +1355,23 @@ function buildPdf(){if(!window.jspdf){toast('No se cargó el generador de PDF. R
   para(TL.map(([k,l])=>`[${ck.tools[k]?'X':'  '}] ${l}`).join('     '));
   h3('Accesos');kv([['Acceso a domicilio privado',ck.accesoDomicilio],['Tipo de escalera',ck.tipoEscalera],['Acceso a azotea',ck.accesoAzotea]]);
   h2('Instalación eléctrica existente');
-  h3('Transformador');kv([['Tipo',ck.trafo.tipo],['Capacidad',u(ck.trafo.kva,'kVA')],['Fases',ck.trafo.fases]]);
-  h3('Medidor y suministro');kv([['Medidor',ck.medidor],['Suministro',ck.suministro]]);
-  h3('ITM principal');kv([['Tensión',u(ck.itm.v,'V')],['Capacidad',u(ck.itm.amp,'A')],['Tipo',ck.itm.tipo],['Cable de entrada',cab(ck.itm.inAwg,ck.itm.inN)],['Cable de salida',cab(ck.itm.outAwg,ck.itm.outN)]]);
-  h3('Centro de carga');kv([['Tensión',u(ck.cdc.v,'V')],['Capacidad',u(ck.cdc.amp,'A')],['Cable de entrada',cab(ck.cdc.inAwg,ck.cdc.inN)],['Interruptor',[u(ck.cdc.intV,'V'),u(ck.cdc.intAmp,'A'),ck.cdc.intTipo].filter(has).join(' · ')],['Cable de salida',cab(ck.cdc.outAwg,ck.cdc.outN)],
+  h3('Transformador');kv([['Público o privado',ck.trafo.tipo],['Capacidad',u(ck.trafo.kva,'kVA')],['Fases',ck.trafo.fases]]);
+  h3('Servicio');kv([['Fases del servicio',fasesTxt(ck.servicio)],['Medidor',ck.medidor],['Suministro',ck.suministro]]);
+  h3('ITM principal');kv([['Voltaje',u(ck.itm.v,'V')],['Ampacidad',u(ck.itm.amp,'A')],['Tipo',tipoTxt(ck.itm)],['Cable de entrada',cab(ck.itm.inAwg,ck.itm.inF,ck.itm.inN)],['Cable de salida',cab(ck.itm.outAwg,ck.itm.outF,ck.itm.outN)]]);
+  h3('Centro de carga');kv([['Voltaje',u(ck.cdc.v,'V')],['Ampacidad',u(ck.cdc.amp,'A')],['Tipo',tipoTxt(ck.cdc)],['Número de interruptores',ck.cdc.num],['Cable de entrada',cab(ck.cdc.inAwg,ck.cdc.inF,ck.cdc.inN)],['Cable de salida',cab(ck.cdc.outAwg,ck.cdc.outF,ck.cdc.outN)],['Interruptor que lo alimenta',[u(ck.cdc.intV,'V'),u(ck.cdc.intAmp,'A'),ck.cdc.intTipo].filter(has).join(' · ')],
     ['Ubicación',cc.ubicacion],['Marca y modelo',cc.marca],['Tierra física',cc.tierraFisica],['Espacios libres',cc.espacios?String(cc.espacios):'']]);
   if(cc.circuitos.length){h3('Interruptores derivados');table(['Circuito','Interruptor','Polos','Calibre'],cc.circuitos.map(c=>[c.nombre,c.amp?`${c.amp} A`:'',c.polos,calLbl(c.calibre)]),[CWm*0.44,CWm*0.18,CWm*0.14,CWm*0.24])}
-  h3('Planta de emergencia');kv([['Características',ck.planta]]);
-  h3('Trayectoria AC');kv([['Distancia inversor a centro de carga',tr.distancia?`${tr.distancia} m`:''],['Canalización',tr.canalizacion],['Ruta',tr.ruta]],70);
-  h2('Zona de instalación');const t=i.techo;
-  kv([['Altura del piso a la azotea',houseH()?`${f2(houseH())} m${numTxt(ck.casa.altura)?'':` (${ck.casa.pisos} pisos de ${f2(numTxt(ck.casa.entrepiso))} m)`}`:''],['Pisos',ck.casa.pisos],['El sur queda',surTxt()],['Los paneles miran al',facesTxt()],['Tipo',t],...(t==='Losa'?[['Recubrimiento',ck.zona.recub],...(has(ck.zona.grosor)?[['Grosor de losa',u(ck.zona.grosor,'cm')]]:[])]:[]),...(t==='Lámina'?[['Tipo de lámina',ck.zona.lamina==='Otro'?ck.zona.laminaOtro||'Otro':ck.zona.lamina]]:[]),...(t==='Tejabán / carport'||t==='Otro'?[['Descripción',ck.zona.desc]]:[])]);
-  h2('Requerimientos especiales del cliente');kv([['Instalación del inversor',ck.req.inversor==='Otra'?ck.req.inversorOtra||'Otra':ck.req.inversor],['Instalación minisplit',ck.req.minisplit],['Horarios de visita e instalación',ck.req.horarios],['Accesos',ck.req.accesos],['Otro',ck.req.otro]]);
+  h3('Planta de emergencia');kv([['¿Tiene?',ck.planta],...(has(ck.plantaDesc)?[['Características',ck.plantaDesc]]:[])]);
+  h3('Trayectoria AC');kv([['Distancia inversor a centro de carga',tr.distancia?`${tr.distancia} m`:''],['Canalización',tr.canalizacion],['Ruta',tr.ruta]],70);if(has(ck.notasElec)){h3('Notas de lo eléctrico');para(ck.notasElec)}
+  h2('Techo y características de instalación');const t=i.techo;
+  kv([['Altura del piso a la azotea',houseH()?`${f2(houseH())} m${numTxt(ck.casa.altura)?'':` (${ck.casa.pisos} pisos de ${f2(numTxt(ck.casa.entrepiso))} m)`}`:''],['Pisos',ck.casa.pisos],['El sur queda',surTxt()],['Los paneles miran al',facesTxt()],['Tipo',t],...(t==='Losa'?[['Recubrimiento',ck.zona.recub==='Otro'?ck.zona.recubOtro||'Otro':ck.zona.recub],...(has(ck.zona.grosor)?[['Grosor de losa',u(ck.zona.grosor,'cm')]]:[])]:[]),...(t==='Lámina'?[['Tipo de lámina',ck.zona.lamina==='Otro'?ck.zona.laminaOtro||'Otro':ck.zona.lamina]]:[]),...(t==='Tejabán / carport'||t==='Otro'?[['Descripción',ck.zona.desc]]:[]),['Ubicación del inversor',ck.req.inversor==='Otra'?ck.req.inversorOtra||'Otra':ck.req.inversor],['¿Se instalarán minisplits?',[ck.req.minisplit,ck.req.minisplitDesc].filter(has).join(' · ')]]);if(has(ck.notasTecho)){h3('Notas del techo');para(ck.notasTecho)}
+  h2('Requerimientos especiales del cliente');kv([['Horarios de visita e instalación',ck.req.horarios],['Accesos',ck.req.accesos],['Otro',ck.req.otro]]);
   // hoja 2: medidas y propuesta
   if(y+175>H-16){doc.addPage();y=M+6}h2('Medidas de azotea y propuesta de instalación');
   const boxes=[['Módulos',String(sm.n)],['Potencia',`${f2(sm.kwp)} kWp`],['Área de techo',`${sm.area.toFixed(1)} m²`],['Celdas',`${S.panel.W} W`]],g=4,bw=(CWm-3*g)/4;
   boxes.forEach(([l,v],k)=>{const x=M+k*(bw+g);doc.setFillColor(...SOFT);doc.roundedRect(x,y,bw,17,2,2,'F');doc.setFillColor(...YEL);doc.rect(x,y,1.6,17,'F');doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text(l,x+4,y+6);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...INK);doc.text(v,x+4,y+13.5)});y+=23;
   const cv2=makeCroquis(false);if(cv2){const r=cv2.height/cv2.width;let iw=CWm,ih=iw*r;if(ih>125){ih=125;iw=ih/r}ensure(ih+4);const x=M+(CWm-iw)/2;doc.addImage(cv2.toDataURL('image/jpeg',0.9),'JPEG',x,y,iw,ih);doc.setDrawColor(...LIN);doc.setLineWidth(.3);doc.rect(x,y,iw,ih);y+=ih+6}else para('Sin croquis dibujado.');
-  const og={};S.objs.forEach(o=>{if(o.type==='sym'&&SYM[o.sym].g!=='fv'){const k=`${SYM[o.sym].n}${altOf(o)>0?` (h ${f2(altOf(o))} m)`:''}`;og[k]=(og[k]||0)+1}});
+  const og={};S.objs.forEach(o=>{if(o.type==='sym'&&SYM[o.sym].g!=='fv'){const k=`${symN(o)}${o.sym==='cuarto'?` de ${f2(o.w)} × ${f2(o.h)} m`:''}${altOf(o)>0?` (h ${f2(altOf(o))} m)`:''}`;og[k]=(og[k]||0)+1}});
   const pret=S.objs.filter(o=>o.type==='poly'&&altOf(o)>0&&(o.kind==='pretil'||o.kind==='techo')).map(o=>`${o.kind==='techo'?'perimetral':'pretil/muro'} h ${f2(altOf(o))} m`);
   kv([['Nota: ruta eléctrica AC-DC',ck.prop.ruta],['Estructura en azotea',ck.prop.filas],['Celdas',`${S.panel.marca?S.panel.marca+' '+S.panel.modelo+' · ':''}${S.panel.W} W · ${mm(S.panel.h)} × ${mm(S.panel.w)} mm`],
     ['Obstáculos',Object.entries(og).map(([k,v])=>`${v} ${k}`).join(', ')||'Ninguno marcado'],['Pretiles',pret.join(', ')||'Sin pretil'],
@@ -1393,7 +1437,7 @@ const clean=x=>typeof x==='string'?(x.startsWith('data:')?x:x.replace(/</g,'‹'
 function readVisits(text){let j;try{j=JSON.parse(text.replace(/^\uFEFF/,''))}catch(e){return[]}
   const L=Array.isArray(j?.visits)?j.visits:Array.isArray(j)?j:j?.objs?[j]:[],pt=p=>({x:num(p?.x),y:num(p?.y)});
   return L.filter(v=>v&&typeof v==='object'&&v.info&&Array.isArray(v.objs)).map(raw=>{const{fotos,receivedAt,...r}=raw,v=clean(r);v.id=okId(v.id)||uid();
-    v.objs=v.objs.filter(o=>o&&(o.type==='poly'?Array.isArray(o.pts)&&o.pts.length>1:o.type==='array'||o.type==='text'||(o.type==='sym'&&SYM[o.sym]))).map(o=>{o.id=okId(o.id)||uid();if(o.type==='poly')o.pts=o.pts.map(pt);else{o.x=num(o.x);o.y=num(o.y)}return o});
+    v.objs=v.objs.filter(o=>o&&(o.type==='poly'?Array.isArray(o.pts)&&o.pts.length>1:o.type==='array'||o.type==='text'||(o.type==='sym'&&SYM[o.sym]))).map(o=>{o.id=okId(o.id)||uid();if(o.type==='poly')o.pts=o.pts.map(pt);else{o.x=num(o.x);o.y=num(o.y)}if(o.sym==='cuarto'){o.w=num(o.w)||2;o.h=num(o.h)||2;if(o.nom!==undefined)o.nom=String(o.nom).slice(0,40)}return o});
     v.bg=IMG.test(v.bg||'')?v.bg:null;if(!(v.panel&&v.panel.w>0&&v.panel.h>0))v.panel={w:1.134,h:2.278,W:600};
     ['bgX','bgY'].forEach(k=>v[k]=num(v[k]));v.bgScale=num(v.bgScale)||.15;v.bgOpacity=num(v.bgOpacity)||.75;
     return{v:ensureVisit(v),fotos:Array.isArray(fotos)?fotos.filter(f=>f&&IMG.test(f.data||'')).map(f=>({id:okId(f.id)||uid(),cat:CATN[f.cat]?f.cat:'otros',data:f.data,w:num(f.w),h:num(f.h),nota:String(f.nota||'').slice(0,500),gps:f.gps&&Number.isFinite(f.gps.lat)&&Number.isFinite(f.gps.lon)?{lat:f.gps.lat,lon:f.gps.lon}:null,t:num(f.t)})):null}})}
@@ -1437,24 +1481,33 @@ const SECS={
   {k:'acceso',t:'Accesos y herramienta',miss:()=>need([has(S.ck.accesoAzotea),'acceso a la azotea'],[Object.values(S.ck.tools).every(Boolean),'revisar herramienta']),
    html:()=>`<div class="fbox">${txtK('ck.accesoAzotea','Acceso a la azotea','Ej. por patio trasero, escotilla')}${txtK('ck.accesoDomicilio','Acceso al domicilio','Ej. pedir llave a vigilancia')}${txtK('ck.tipoEscalera','Tipo de escalera','Ej. extensión de 6 m, escalera fija')}</div><div class="fbox">${field('Herramienta y equipo que llevas',`<div class="chips">${yn('ck.tools.escalera','Escalera')}${yn('ck.tools.flexometro','Flexómetro')}${yn('ck.tools.multimetro','Multímetro')}${yn('ck.tools.guantes','Guantes')}${yn('ck.tools.caja','Caja de herramienta')}${yn('ck.tools.epp','Casco, lentes y zapato de seguridad')}</div>`)}</div>`}]},
  electrico:{t:'Eléctrico',steps:[
-  {k:'medidor',cat:'medidor',t:'Medidor y fachada',miss:()=>need(ph1('medidor'),[has(S.ck.medidor),'ubicación del medidor']),html:()=>`<div class="fbox">${field('¿Dónde está el medidor?',chipsK('ck.medidor',['Dentro de la propiedad','Fuera de la propiedad']))}</div>`},
-  {k:'suministro',cat:'suministro',t:'Suministro',miss:()=>need(ph1('suministro'),[has(S.ck.suministro),'tipo de acometida']),html:()=>`<div class="fbox">${field('Acometida',chipsK('ck.suministro',['Subterráneo','Aéreo']))}</div>`},
-  {k:'transformador',cat:'transformador',t:'Transformador',miss:()=>isNa('transformador')?[]:need(ph1('transformador'),[has(S.ck.trafo.tipo),'tipo']),html:()=>`<div class="fbox">${naB('transformador','No se ve el transformador')}${field('Tipo',chipsK('ck.trafo.tipo',['Público','Privado']))}<div class="g2">${numK('ck.trafo.kva','kVA')}${numK('ck.trafo.fases','Fases')}</div></div>`},
-  {k:'itm',cat:'itm',t:'ITM principal',miss:()=>need(ph1('itm'),[has(S.ck.itm.amp),'amperes']),html:()=>`<div class="fbox"><div class="g3">${numK('ck.itm.amp','Amperes')}${numK('ck.itm.v','Volts')}${txtK('ck.itm.tipo','Tipo','Ej. 2P QO')}</div>${cable('ck.itm.in','Cable de entrada')}${cable('ck.itm.out','Cable de salida')}</div>`},
-  {k:'centro',cat:'centro',t:'Centro de carga',miss:()=>need(ph1('centro'),[has(S.ck.cdc.amp),'amperes']),html:()=>`<div class="fbox"><div class="g2">${numK('ck.cdc.amp','Amperes')}${numK('ck.cdc.v','Volts')}</div><div class="g2 wrap">${txtK('cc.ubicacion','Ubicación','Ej. cochera')}${txtK('cc.marca','Marca y modelo','Ej. Square D QO')}</div>${field('¿Tiene tierra física?',chipsK('cc.tierraFisica',['Sí','No','No se ve']))}${stepper('cc-esp','Espacios libres',S.cc.espacios||0,1,'espacios')}</div>
-    <div class="fbox">${cable('ck.cdc.in','Cable de entrada')}<p class="sub">Interruptor</p><div class="g3">${numK('ck.cdc.intAmp','Amperes')}${numK('ck.cdc.intV','Volts')}${txtK('ck.cdc.intTipo','Tipo','Ej. 2P')}</div>${cable('ck.cdc.out','Cable de salida')}</div>
+  {k:'actual',t:'Datos de la instalación actual',miss:()=>{const k=S.ck;return need([isNa('transformador')||has(k.trafo.tipo),'transformador'],[has(k.servicio),'fases del servicio'],[has(k.medidor),'medidor'],[has(k.suministro),'suministro'],[has(k.itm.v),'voltaje del ITM'],[has(k.itm.amp),'ampacidad del ITM'],[has(k.cdc.amp),'ampacidad del centro de carga'],[has(k.planta),'planta de emergencia'])},
+   html:()=>`<div class="fbox"><h3>Transformador</h3>${field('¿De quién es?',chipsK('ck.trafo.tipo',['Público','Privado']))}<div class="g2">${numK('ck.trafo.kva','Capacidad (kVA)')}${numK('ck.trafo.fases','Fases del transformador')}</div></div>
+    <div class="fbox"><h3>Servicio</h3>${field('¿De cuántas fases es el servicio?',chipsK('ck.servicio',[['1','1 fase'],['2','2 fases'],['3','3 fases']]))}${field('¿Dónde está el medidor?',chipsK('ck.medidor',['Dentro de la propiedad','Fuera de la propiedad']))}${field('Suministro',chipsK('ck.suministro',['Subterráneo','Aéreo']))}</div>
+    <div class="fbox"><h3>ITM principal</h3>${voltK('ck.itm.v')}${numK('ck.itm.amp','Ampacidad (A)')}${tipoK('ck.itm.tipo')}${cable('ck.itm.in','Cable de entrada')}${cable('ck.itm.out','Cable de salida')}</div>
+    <div class="fbox"><h3>Centro de carga</h3>${voltK('ck.cdc.v')}<div class="g2">${numK('ck.cdc.amp','Ampacidad (A)')}${numK('ck.cdc.num','Número de interruptores')}</div>${tipoK('ck.cdc.tipo')}${cable('ck.cdc.in','Cable de entrada')}${cable('ck.cdc.out','Cable de salida')}</div>
+    <div class="fbox"><h3>Planta de emergencia</h3>${chipsK('ck.planta',[['Sí','Sí tiene'],'No tiene'])}${S.ck.planta==='Sí'?txtK('ck.plantaDesc','Características','Marca, kW, transferencia'):''}</div>`},
+  {k:'medidor',cat:'medidor',t:'Medidor y fachada',miss:()=>need(ph1('medidor')),html:()=>''},
+  {k:'suministro',cat:'suministro',t:'Suministro',miss:()=>need(ph1('suministro')),html:()=>''},
+  {k:'transformador',cat:'transformador',t:'Transformador',miss:()=>isNa('transformador')?[]:need(ph1('transformador')),html:()=>`<div class="fbox">${naB('transformador','No se ve el transformador')}</div>`},
+  {k:'itm',cat:'itm',t:'ITM principal',miss:()=>need(ph1('itm')),html:()=>''},
+  {k:'centro',cat:'centro',t:'Centro de carga',miss:()=>need(ph1('centro')),html:()=>`<div class="fbox"><div class="g2 wrap">${txtK('cc.ubicacion','Ubicación','Ej. cochera')}${txtK('cc.marca','Marca y modelo','Ej. Square D QO')}</div>${field('¿Tiene tierra física?',chipsK('cc.tierraFisica',['Sí','No','No se ve']))}${stepper('cc-esp','Espacios libres',S.cc.espacios||0,1,'espacios')}</div>
+    <div class="fbox"><p class="sub">Interruptor que lo alimenta</p><div class="g3">${numK('ck.cdc.intAmp','Amperes')}${numK('ck.cdc.intV','Volts')}${txtK('ck.cdc.intTipo','Tipo','Ej. 2P')}</div></div>
     <div class="fbox"><p class="sub">Interruptores derivados</p><div class="circ circ-h"><span>Circuito</span><span>Amperes</span><span>Polos</span><span>Calibre</span><span></span></div><div class="vlist" id="circs"></div><button class="bigbtn" type="button" id="cAdd" style="justify-content:center">+ Agregar interruptor</button></div>`},
   {k:'trayectoria',cat:'trayectoria',t:'Trayectoria AC',miss:()=>need(ph1('trayectoria'),[S.tray.distancia>0,'distancia']),html:()=>`<div class="fbox">${stepper('tr-d','Distancia del inversor al centro de carga',S.tray.distancia||0,1,'m')}${field('Canalización',chipsK('tray.canalizacion',['Tubo pared delgada','Tubo pared gruesa','PVC','Licuatite','Charola','Por definir']))}${taK('tray.ruta','Ruta','Ej. baja por muro norte hasta el centro de carga')}</div>`},
-  {k:'planta',cat:'planta',t:'Planta de emergencia',miss:()=>need([has(S.ck.planta),'indicar si tiene']),html:()=>`<div class="fbox">${chipsK('ck.planta',['No tiene'])}${S.ck.planta==='No tiene'?'':txtK('ck.planta','Características','Marca, kW, transferencia')}</div>`}]},
+  {k:'planta',cat:'planta',t:'Planta de emergencia',opt:1,miss:()=>[],html:()=>''},
+  {k:'notas',t:'Notas',opt:1,miss:()=>[],html:()=>`<div class="fbox">${taK('ck.notasElec','Notas de lo eléctrico','Lo que haga falta anotar')}</div>`}]},
  azotea:{t:'Fotos y datos de la azotea',steps:[
-  {k:'zona',cat:'azotea',t:'Zona de instalación',miss:()=>need(ph1('azotea'),[has(S.info.techo),'tipo de techo']),html:()=>{const t=S.info.techo,z=S.ck.zona;return`<div class="fbox">${field('Tipo de techo',chipsK('info.techo',['Losa','Lámina','Tejabán / carport','Otro']))}${t==='Losa'?field('Recubrimiento',chipsK('ck.zona.recub',['Impac','Poliuretano','Mineralizado','Perlita','TPO'])):''}${t==='Lámina'?field('Tipo de lámina',chipsK('ck.zona.lamina',['Ondulada','Trapezoidal','KR18','Otro']))+(z.lamina==='Otro'?txtK('ck.zona.laminaOtro','¿Cuál?'):''):''}${t==='Tejabán / carport'||t==='Otro'?txtK('ck.zona.desc','Descripción','Material, claro, estado'):''}</div>`}},
+  {k:'zona',cat:'azotea',t:'Características de instalación',miss:()=>need(ph1('azotea'),[has(S.info.techo),'tipo de techo'],[has(S.ck.req.minisplit),'minisplits'],[has(S.ck.req.inversor),'lugar del inversor']),html:()=>{const t=S.info.techo,z=S.ck.zona;return`<div class="fbox"><h3>Techo</h3>${field('Tipo de techo',chipsK('info.techo',['Losa','Lámina',['Tejabán / carport','Carport / tejabán'],'Otro']))}${t==='Losa'?field('Recubrimiento',chipsK('ck.zona.recub',['Impac','Poliuretano','Mineralizado','Perlita','TPO','Sin recubrimiento','Otro']))+(z.recub==='Otro'?txtK('ck.zona.recubOtro','¿Cuál?'):''):''}${t==='Lámina'?field('Tipo de lámina',chipsK('ck.zona.lamina',['Ondulada','Trapezoidal','KR18','Otro']))+(z.lamina==='Otro'?txtK('ck.zona.laminaOtro','¿Cuál?'):''):''}${t==='Tejabán / carport'||t==='Otro'?txtK('ck.zona.desc','Descripción','Material, claro, estado'):''}</div>
+    <div class="fbox"><h3>Minisplits e inversor</h3>${field('¿Se instalarán minisplits?',chipsK('ck.req.minisplit',['Sí','No']))}${S.ck.req.minisplit==='Sí'||has(S.ck.req.minisplitDesc)?txtK('ck.req.minisplitDesc','¿Cuántos y de qué capacidad?','Ej. 2 de 1 tonelada'):''}${field('Ubicación del inversor',chipsK('ck.req.inversor',['Arriba','Abajo','Otra']))}${S.ck.req.inversor==='Otra'?txtK('ck.req.inversorOtra','¿Dónde?'):''}</div>`}},
   {k:'medidas',t:'Altura de la casa',miss:()=>need([houseH()>0,'altura']),html:()=>`<div class="fbox">${numK('ck.casa.altura','Altura del piso a la azotea (m)','Ej. 3.20')}<p class="sub">Si no pudiste medirla</p>${field('Pisos',chipsK('ck.casa.pisos',['1','2','3','4']))}${numK('ck.casa.entrepiso','Altura de cada piso (m)')}<p id="hOut" style="margin:0">${hTxt()}</p></div>`},
   {k:'fachada',cat:'fachada',t:'Fachada con ubicación',miss:()=>need(ph1('fachada'),[has(S.info.coords),'coordenadas']),html:()=>`<div class="fbox">${txtK('info.coords','Coordenadas','Ej. 28.6353, -106.0889')}${navigator.geolocation&&window.isSecureContext?'<button class="bigbtn" type="button" id="dGps" style="justify-content:center">Usar mi ubicación</button>':''}</div>`},
   {k:'azoteaint',cat:'azoteaint',t:'Azotea por dentro',miss:()=>isNa('azoteaint')?[]:need(ph1('azoteaint')),html:()=>`<div class="fbox">${naB('azoteaint','No se pudo entrar / no aplica')}</div>`},
   {k:'interior',cat:'interior',t:'Interior y equipos',miss:()=>isNa('interior')?[]:need(ph1('interior')),html:()=>`<div class="fbox">${naB('interior','No aplica')}</div>`},
-  {k:'otros',cat:'otros',t:'Otras fotos',opt:1,miss:()=>[],html:()=>''}]},
+  {k:'otros',cat:'otros',t:'Otras fotos',opt:1,miss:()=>[],html:()=>''},
+  {k:'notas',t:'Notas',opt:1,miss:()=>[],html:()=>`<div class="fbox">${taK('ck.notasTecho','Notas del techo','Lo que haga falta anotar')}</div>`}]},
  req:{t:'Requerimientos y propuesta',steps:[
-  {k:'pide',cat:'requerimientos',t:'Lo que pide el cliente',miss:()=>need([has(S.ck.req.inversor),'lugar del inversor']),html:()=>`<div class="fbox">${field('Instalación del inversor',chipsK('ck.req.inversor',['Arriba','Abajo','Otra']))}${S.ck.req.inversor==='Otra'?txtK('ck.req.inversorOtra','¿Dónde?'):''}${txtK('ck.req.minisplit','Instalación minisplit')}${txtK('ck.req.horarios','Horarios de visita e instalación','Ej. lunes a viernes de 9 a 14 h')}${txtK('ck.req.accesos','Accesos')}${txtK('ck.req.otro','Otro')}</div>`},
+  {k:'pide',cat:'requerimientos',t:'Lo que pide el cliente',opt:1,miss:()=>[],html:()=>`<div class="fbox">${txtK('ck.req.horarios','Horarios de visita e instalación','Ej. lunes a viernes de 9 a 14 h')}${txtK('ck.req.accesos','Accesos')}${txtK('ck.req.otro','Otro')}</div>`},
   {k:'prop',t:'Propuesta',miss:()=>need([has(S.ck.prop.filas),'estructura']),html:()=>`<div class="fbox">${field('Estructura en azotea',chipsK('ck.prop.filas',['1 fila','2 filas','3 filas','4 filas o más','Coplanar']))}${taK('ck.prop.ruta','Ruta eléctrica','Ej. baja por ducto a inversor en cochera')}</div><div class="fbox">${taK('info.notas','Observaciones','Lo que no cabe en otro apartado')}</div>`}]}};
 const hasRoof=()=>S.objs.some(o=>o.type==='poly'&&o.kind==='techo'&&o.closed);
 function prog(a){const L=SECS[a].steps.filter(s=>!s.opt),d=L.filter(s=>!s.miss().length).length;return a==='azotea'?[d+(hasRoof()&&northSym()?1:0),L.length+1]:[d,L.length]}
@@ -1462,7 +1515,7 @@ const progOk=a=>{const[d,t]=prog(a);return d===t};
 const missing=a=>[...(a==='azotea'&&!(hasRoof()&&northSym())?[hasRoof()?'marcar el sur en el dibujo':'dibujar el techo']:[]),...SECS[a].steps.filter(s=>!s.opt&&s.miss().length).map(s=>s.t.toLowerCase())];
 
 /* Formulario de un apartado: guarda cada dato al momento. */
-const COND=['info.techo','ck.req.inversor','ck.zona.lamina','ck.planta'];
+const COND=['info.techo','ck.req.inversor','ck.req.minisplit','ck.zona.lamina','ck.zona.recub','ck.planta','ck.itm.tipo','ck.cdc.tipo'];
 function mountForm(body,html,after=()=>{}){
   const drawC=()=>{const el=body.querySelector('#circs');if(el)el.innerHTML=S.cc.circuitos.length?S.cc.circuitos.map(circRow).join(''):'<p style="margin:0;color:var(--muted)">Sin interruptores capturados.</p>'};
   const paint=()=>{body.innerHTML=html();drawC();
@@ -1473,10 +1526,10 @@ function mountForm(body,html,after=()=>{}){
   body.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let m;
     if(m=c('[data-na]')){S.ck.na={...S.ck.na,[m.dataset.na]:!isNa(m.dataset.na)};paint();set();return}
     if(m=c('[data-tg]')){const v=!getP(m.dataset.tg);setP(m.dataset.tg,v);m.setAttribute('aria-pressed',String(v));set();return}
-    if(m=c('.chips[data-k] .chip')){const box=m.parentElement,p=box.dataset.k,v=getP(p)===m.dataset.v?'':m.dataset.v;setP(p,v);if(COND.includes(p))paint();else box.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===v)));const h=body.querySelector('#hOut');if(h)h.innerHTML=hTxt();set();return}
+    if(m=c('.chips[data-k] .chip')){const box=m.parentElement,p=box.dataset.k,v=getP(p)===m.dataset.v?'':m.dataset.v;setP(p,v);if(COND.includes(p))paint();else box.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===v)));body.querySelectorAll(`input[data-k="${p}"]`).forEach(x=>x.value=v);const h=body.querySelector('#hOut');if(h)h.innerHTML=hTxt();set();return}
     if(c('#cAdd')){S.cc.circuitos.push({nombre:'',amp:'',polos:'1P',calibre:''});drawC();set();const r=body.querySelectorAll('#circs .circ');r[r.length-1]?.querySelector('input')?.focus();return}
     if(m=c('[data-rm]')){S.cc.circuitos.splice(+m.dataset.rm,1);drawC();set()}});
-  const onEdit=e=>{const t=e.target;if(t.dataset.k){setP(t.dataset.k,t.value);const h=body.querySelector('#hOut');if(h)h.innerHTML=hTxt();set();return}
+  const onEdit=e=>{const t=e.target;if(t.dataset.k){setP(t.dataset.k,t.value);body.querySelectorAll(`.chips[data-k="${t.dataset.k}"] .chip`).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===t.value)));const h=body.querySelector('#hOut');if(h)h.innerHTML=hTxt();set();return}
     const row=t.closest('.circ[data-i]');if(row&&t.dataset.f){S.cc.circuitos[+row.dataset.i][t.dataset.f]=t.value;set()}};
   body.addEventListener('input',onEdit);body.addEventListener('change',onEdit);paint()}
 
@@ -1541,7 +1594,7 @@ function pgAzotea(){const s=SECS.azotea.steps.filter(x=>!x.opt),d=s.filter(x=>!x
 function pgSec(a){const D=SECS[a],N=D.steps.length;let i=secStep[S.id+a];if(i===undefined){i=D.steps.findIndex(s=>!s.opt&&s.miss().length);if(i<0)i=0}
   page.innerHTML=head(D.t,S.info.cliente)+`<div class="sw"><nav class="sl"></nav><div class="sc"></div></div><footer class="sf"><button class="btn" type="button" data-pv>Anterior</button><span class="mid"></span><button class="btn primary" type="button" data-nx></button></footer>`;
   const nav=page.querySelector('.sl'),sc=page.querySelector('.sc'),nx=page.querySelector('[data-nx]'),pv=page.querySelector('[data-pv]');
-  const upd=()=>{nav.innerHTML=D.steps.map((s,k)=>{const m=s.miss(),ok=!s.opt&&!m.length,n=s.cat?nPh(s.cat):0;return`<button type="button" data-i="${k}" aria-current="${k===i}"><span class="ck${ok?' ok':''}">${ok?'✓':k+1}</span><span><b>${s.t}</b><small>${m.length?'Falta '+m.join(' y '):s.opt?'Opcional':n?`${n} foto${n>1?'s':''}`:'Listo'}</small></span></button>`}).join('');
+  const upd=()=>{nav.innerHTML=D.steps.map((s,k)=>{const m=s.miss(),ok=!s.opt&&!m.length,n=s.cat?nPh(s.cat):0;return`<button type="button" data-i="${k}" aria-current="${k===i}"><span class="ck${ok?' ok':''}">${ok?'✓':k+1}</span><span><b>${s.t}</b><small>${m.length>2?`Faltan ${m.length} datos`:m.length?'Falta '+m.join(' y '):s.opt?'Opcional':n?`${n} foto${n>1?'s':''}`:'Listo'}</small></span></button>`}).join('');
     const[d,t]=prog(a),all=a==='azotea'?d>=t-(hasRoof()&&northSym()?0:1):d===t;page.querySelector('.mid').textContent=all?'Todo lleno':`${missing(a).filter(x=>!/dibuj/.test(x)).length} por completar`;pv.style.visibility=i?'visible':'hidden';nx.textContent=all||i===N-1?(a==='azotea'?'Guardar y volver a Azotea':'Guardar y volver'):'Siguiente: '+D.steps[i+1].t;nx.dataset.nx=all||i===N-1?'x':'';updCk()};
   const step=()=>{secStep[S.id+a]=i;const s=D.steps[i];sc.innerHTML=`<div><h2>${s.t}</h2>${s.cat?`<p class="lead">${HINTPH[s.cat]}</p>`:''}</div>${s.cat?'<div class="phz"></div>':''}<div class="frm" style="display:flex;flex-direction:column;gap:16px"></div>`;sc.scrollTop=0;
     if(s.cat)photoZone(sc.querySelector('.phz'),s.cat,catsOf(a),upd);mountForm(sc.querySelector('.frm'),s.html,upd);upd();nav.children[i]?.scrollIntoView({block:'nearest',inline:'center'})};
@@ -1557,6 +1610,7 @@ function photoZone(el,cat,cats,after){const paint=()=>{const L=PH.filter(p=>p.ca
     el.querySelector('input').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(await addPhotos(f,cat)){paint();after()}};
     el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>openView(b.dataset.p,()=>{paint();after()}))};paint()}
 function putPhoto(c,cat,gps){const p={id:uid(),vid:S.id,cat,data:c.data,w:c.w,h:c.h,nota:'',gps:gps||null,t:Date.now()};PH.push(p);savePhoto(p);S.mod=Date.now();if(gps&&cat==='fachada'&&!S.info.coords)S.info.coords=gpsTxt(gps);save();updCk();return p}
+let camSide='der';try{camSide=localStorage.getItem('vt-obturador')==='izq'?'izq':'der'}catch(e){}
 let camEl=null,camSt=null,camDone=null,camCat='';
 function closeCam(){if(!camEl)return;camSt?.getTracks().forEach(t=>t.stop());camSt=null;camEl.remove();camEl=null;const f=camDone,k=camCat;camDone=null;if(f)f(k)}
 function openCam(cats,cat,done){closeSheet();closeCam();camDone=done;camCat=cat;const el=camEl=document.createElement('div');el.className='full';el.innerHTML='<div class="tb"><div class="cats"></div></div><div class="cw" style="flex:1;min-height:0;display:flex"></div><button class="fin" type="button" data-x></button>';document.body.appendChild(el);
@@ -1569,6 +1623,7 @@ function openCam(cats,cat,done){closeSheet();closeCam();camDone=done;camCat=cat;
   where();if(!navigator.mediaDevices?.getUserMedia){plain('');cw.querySelector('input').click();return}
   paint();navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}}}).then(st=>{if(camEl!==el){st.getTracks().forEach(t=>t.stop());return}camSt=st;
     cw.innerHTML=`<video playsinline muted autoplay></video><div class="flash"></div><p class="cmsg"></p><div class="cbar"><div class="strip"></div><button class="shut" type="button" aria-label="Tomar foto"></button></div>`;const v=cw.querySelector('video'),fl=cw.querySelector('.flash'),tk=st.getVideoTracks()[0],lz=document.createElement('button');lz.type='button';lz.className='rb';lz.textContent='Luz';v.srcObject=st;v.play().catch(()=>{});paint();
+    {const sw=document.createElement('button'),lado=()=>{const z=camSide==='izq';el.classList.toggle('izq',z);sw.textContent=z?'Botón a la derecha ›':'‹ Botón a la izquierda'};sw.type='button';sw.className='rb swp';sw.onclick=()=>{camSide=camSide==='izq'?'der':'izq';try{localStorage.setItem('vt-obturador',camSide)}catch(e){}lado()};el.querySelector('.tb').append(sw);lado()}
     if(tk.getCapabilities?.().torch){el.querySelector('.tb').append(lz);let on=false;lz.onclick=()=>{on=!on;tk.applyConstraints({advanced:[{torch:on}]}).catch(()=>{});lz.classList.toggle('y',on)}}
     cw.querySelector('.shut').onclick=()=>{if(!v.videoWidth)return;const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
       const p=putPhoto({data:c.toDataURL('image/jpeg',.82),w:c.width,h:c.height},camCat,camCat==='fachada'?pos:null);if(camCat==='fachada'&&!pos)Object.defineProperty(p,'_w',{value:1,configurable:true,enumerable:false});fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');navigator.vibrate?.(30);paint()}
